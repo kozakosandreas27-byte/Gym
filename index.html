@@ -1,113 +1,704 @@
 <!doctype html>
 <html lang="el">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0f14">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f14" />
+<meta name="description" content="Παρακολούθησε τις προπονήσεις και την πρόοδό σου." />
+
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>Gym Progress</title>
+<title>Gym Progress Tracker V12</title>
 <style>
-:root{--bg:#0b0f14;--p:#121923;--p2:#17202c;--t:#f5f7fa;--m:#98a6b6;--a:#e2ab50;--g:#55d68b;--l:#263142}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(#080c11,#0d141d 45%,#0b0f14);color:var(--t);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;min-height:100vh}
-main{width:min(980px,100%);margin:auto;padding:16px 14px 92px}.hero,.card,.exercise{background:var(--p);border:1px solid var(--l);border-radius:20px}
-.hero{padding:20px;background:linear-gradient(135deg,#111923,#202a37)}h1{margin:0;font-size:34px}.accent{color:var(--a)}.muted{color:var(--m)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.stat{padding:14px;background:var(--p);border:1px solid var(--l);border-radius:15px}.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--m)}
-nav{display:flex;gap:8px;overflow:auto;position:sticky;top:0;z-index:5;padding:10px 0;background:#0b0f14ee;backdrop-filter:blur(10px)}button,.btn,select,input,textarea{font:inherit}
-button,.btn{border:1px solid var(--l);background:var(--p2);color:var(--t);padding:10px 13px;border-radius:12px;font-weight:700}.active,.primary{background:var(--a);color:#17120a;border-color:var(--a)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.date{margin-left:auto;background:var(--p);color:var(--t);border:1px solid var(--l);padding:9px;border-radius:12px}
-.exercise{overflow:hidden;margin:10px 0}.eh{display:flex;justify-content:space-between;gap:8px;padding:14px 14px 8px}.eh h3{margin:0}.target{color:var(--a);font-size:12px;font-weight:800}.last{padding:0 14px 10px;color:var(--m);font-size:12px}
-.visual{display:grid;grid-template-columns:1fr 28px 1fr;gap:7px;align-items:center;padding:0 12px 12px}.visual img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;border:1px solid var(--l);background:#0b1118}.arrow{text-align:center;color:var(--a);font-size:24px;font-weight:900}
-.set{display:grid;grid-template-columns:38px 1fr 1fr 44px;gap:8px;padding:8px 12px;border-top:1px solid var(--l);align-items:center}.box{display:flex;align-items:center;background:#0c121a;border:1px solid var(--l);border-radius:10px;padding:0 7px}.box input{width:100%;padding:11px 3px;background:transparent;border:0;color:var(--t);outline:0}.box span{font-size:11px;color:var(--m)}.check{width:42px;height:42px;padding:0}.done{background:#143e2a;color:var(--g);border-color:#2d6e4c}
-.notes{padding:8px 12px 14px}.notes textarea{width:100%;min-height:50px;background:#0c121a;color:var(--t);border:1px solid var(--l);border-radius:10px;padding:9px}
-.section{display:none}.section.show{display:block}.card{padding:14px;margin:10px 0}.history{padding:12px 0;border-bottom:1px solid var(--l)}.history:last-child{border:0}
-footer{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0b0f14f2;border-top:1px solid var(--l)}footer>div{width:min(980px,100%);margin:auto;display:flex;gap:8px}footer button{flex:1}
-svg{width:100%;height:190px;background:#0c121a;border:1px solid var(--l);border-radius:12px}
-@media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}.date{width:100%;margin-left:0}.visual{grid-template-columns:1fr 20px 1fr}.set{grid-template-columns:30px 1fr 1fr 42px;padding:8px}}
+:root{
+  --bg:#0b0f14; --panel:#121923; --panel2:#17202c; --text:#f5f7fa; --muted:#98a6b6;
+  --accent:#e2ab50; --green:#55d68b; --red:#ff6b6b; --blue:#64b5f6; --line:#263142;
+  --shadow:0 12px 30px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#080c11,#0d141d 40%,#0b0f14);color:var(--text);min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.container{width:min(1100px,100%);margin:auto;padding:18px 14px 90px}
+.hero{background:linear-gradient(135deg,#111923,#202a37);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.hero h1{margin:0;font-size:clamp(25px,5vw,42px);letter-spacing:-.02em}
+.hero p{margin:8px 0 0;color:var(--muted)}
+.accent{color:var(--accent)}
+.topgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat .n{font-size:22px;font-weight:800}.stat .l{font-size:12px;color:var(--muted);margin-top:3px}
+.nav{display:flex;gap:8px;overflow:auto;padding:10px 0;position:sticky;top:0;background:rgba(11,15,20,.92);backdrop-filter:blur(12px);z-index:5}
+.nav button{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:999px;white-space:nowrap}
+.nav button.active{background:var(--accent);color:#17120a;border-color:var(--accent);font-weight:800}
+.section{display:none}.section.active{display:block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 14px}
+.catalog-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:10px 0 14px;overflow:hidden}
+.catalog-panel summary{padding:14px 16px;cursor:pointer;font-weight:800;color:var(--accent)}
+.catalog-content{padding:0 14px 14px;max-height:360px;overflow:auto}.catalog-group h4{margin:12px 0 7px;color:var(--muted)}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px}
+.catalog-choice{display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:42px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;font-weight:700}
+.btn.primary{background:var(--accent);color:#17120a;border-color:var(--accent)}
+.btn.good{background:#153927;color:#baf5d2;border-color:#285f45}
+.btn.danger{background:#381a1a;color:#ffc3c3;border-color:#633}
+.datebox{margin-left:auto;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:12px}
+.workout-title{display:flex;justify-content:space-between;gap:12px;align-items:end;margin:18px 2px 10px}
+.workout-title h2{margin:0}.workout-title small{color:var(--muted)}
+.exercise{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin:10px 0;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.exhead{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:14px 14px 8px}
+.exhead h3{margin:0;font-size:17px;flex:1;min-width:0;overflow-wrap:anywhere}.target{font-size:12px;color:var(--accent);font-weight:800;white-space:nowrap}
+.remove-exercise{padding:6px 9px;font-size:12px;white-space:nowrap}
+.last{font-size:12px;color:var(--muted);padding:0 14px 10px}
+.setrow{display:grid;grid-template-columns:42px 1fr 1fr 52px;gap:8px;padding:8px 14px;border-top:1px solid var(--line);align-items:center}
+.setnum{font-weight:800;color:var(--muted)}
+.field{display:flex;align-items:center;background:#0c121a;border:1px solid var(--line);border-radius:10px;padding:0 8px}
+.field input{width:100%;background:transparent;color:var(--text);border:0;outline:0;padding:11px 4px}
+.field span{font-size:12px;color:var(--muted)}
+.check{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#0c121a;color:#667;font-size:19px}
+.check.done{background:#143e2a;color:var(--green);border-color:#2d6e4c}
+.notes{padding:8px 14px 14px}
+.exercise-demo{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,14px);width:min(100%,640px);margin:12px auto 14px}.exercise-photo{display:block;width:calc((100% - 42px)/2);max-width:290px;aspect-ratio:1/1;height:auto;object-fit:contain;object-position:center;border-radius:18px;border:1px solid var(--line);background:#d9f3fc;box-shadow:0 8px 18px rgba(0,0,0,.2)}.exercise-photo.single{width:min(290px,88%)}.pose-arrow{color:var(--accent);font-size:clamp(22px,5vw,36px);font-weight:900;flex:none}.photo-caption{color:var(--muted);font-size:12px;text-align:center;margin:-4px 0 12px}
+.photo-caption{color:var(--muted);font-size:12px;text-align:center;padding:0 12px 12px}
+.day-tabs{display:flex;gap:8px;overflow-x:auto;flex:1}.day-tabs .btn{white-space:nowrap}
+.notes textarea{width:100%;resize:vertical;min-height:54px;background:#0c121a;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px}
+.progress-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.progress-card h3{margin:0 0 10px}.chart{width:100%;height:180px;background:#0c121a;border:1px solid var(--line);border-radius:12px;display:block}
+.history-item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px;margin:9px 0}
+.history-head{display:flex;justify-content:space-between;gap:10px}.badge{font-size:12px;background:#1f2a37;padding:5px 9px;border-radius:999px;color:var(--accent)}
+.muted{color:var(--muted)}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+.footer-save{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(11,15,20,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:9}
+.footer-save .inner{width:min(1100px,100%);margin:auto;display:flex;gap:8px}
+.footer-save button{flex:1}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#15271d;color:#baf5d2;border:1px solid #285f45;padding:10px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+.toast.show{opacity:1}
+@media(max-width:720px){
+  .topgrid{grid-template-columns:repeat(2,1fr)}
+  .setrow{grid-template-columns:32px 1fr 1fr 44px;padding:8px 10px}
+  .field{padding:0 5px}.datebox{margin-left:0;width:100%}
+}
+
+.session-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}.session-panel progress{width:100%;height:10px;accent-color:var(--green)}.timer-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.timer-number{font-variant-numeric:tabular-nums;font-size:30px;font-weight:800;min-width:80px;color:var(--accent)}.timer-line select,.machine select,.machine input,#catalogSearch{border:1px solid var(--line);background:#0c121a;color:var(--text);border-radius:10px;padding:9px;min-width:0}.machine{padding:10px 14px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.machine label{display:grid;gap:5px;font-size:12px;color:var(--muted)}.machine .hint{grid-column:1/-1;font-size:12px;color:var(--muted)}.machine summary{color:var(--accent)}.machine details{grid-column:1/-1}.machine details>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.catalog-search{padding:0 14px 10px}.catalog-search input{width:100%}.timer-line .btn{padding:8px 10px}.rest-float{position:fixed;right:14px;bottom:80px;z-index:10;background:#17202c;border:1px solid var(--accent);border-radius:12px;box-shadow:var(--shadow);padding:8px 12px;color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}.rest-float[hidden]{display:none}
+.saved-set{background:rgba(85,214,139,.055)}.saved-set .field{border-color:#285f45}.saved-set .field input{color:var(--green)}
+
+.nutrition-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nutrition-grid .progress-card{margin:0}.macro-value{font-size:clamp(23px,6vw,32px);font-weight:800;margin:6px 0}.nutrition-grid progress{width:100%;height:12px;accent-color:var(--green)}.nutrition-grid small{color:var(--muted);font-size:12px}.food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#nutrition label{display:grid;gap:5px;margin:9px 0;color:var(--muted);font-size:13px}#nutrition input:not([type=checkbox]),#nutrition select{background:#0c121a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;min-width:0}#nutrition .toolbar .datebox{margin:0;width:auto;flex:1;min-width:120px}#nutrition .food-check{display:flex;align-items:center;gap:8px}.food-choices{display:flex;gap:6px;flex-wrap:wrap;max-height:160px;overflow:auto}.food-choices .btn{font-size:12px;padding:7px 10px}.food-preview{background:#15271d;border-radius:10px;padding:11px;color:#baf5d2}.food-row{display:flex;gap:8px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.food-row>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.food-row .btn{padding:7px 9px;font-size:12px}.small{font-size:12px}.food-week-row{display:grid;grid-template-columns:80px 1fr 86px;align-items:center;gap:8px;margin:8px 0;font-size:12px}.food-week-row progress{width:100%;accent-color:var(--accent)}.seat-suggestion{grid-column:1/-1;background:#20291f;border:1px solid #485b37;padding:10px;border-radius:12px;color:#d9efbd;font-size:13px;line-height:1.45}.seat-suggestion .btn{margin-top:7px;padding:6px 10px}.pose-frame{width:calc((100% - 34px)/2);max-width:290px;text-align:center}.pose-frame svg{width:100%;height:auto;display:block;border-radius:12px;background:#d9f3fc}.pose-frame small{font-size:11px;color:var(--muted)}.exercise-demo{padding:0 12px}.photo-caption{padding-bottom:4px;margin:0 0 7px}.food-row .muted{font-size:12px}
+.photo-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;background:var(--card)}.photo-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.photo-heading select{max-width:100%;width:auto}.reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reference-grid:empty{display:none}.reference-photo{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:10px}.photo-unavailable{display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;min-height:80px;color:var(--muted);font-size:12px}.photo-links,.photo-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}.photo-links a{text-decoration:none;font-size:12px}.photo-tools label,.photo-tools button{font-size:12px}.photo-panel .photo-caption{margin-top:8px;padding:0 0 6px}.photo-tools [hidden]{display:none!important}.quick-food .food-choices{max-height:180px;margin:6px 0 10px}.quick-food .food-choices .btn{font-size:13px;padding:9px 11px}.quick-food .food-choices .chosen{border-color:var(--accent);color:var(--accent)}.food-selected{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700;color:var(--accent);margin-top:8px}.food-portions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.food-portions .btn{padding:7px 10px;font-size:13px}.quick-food #foodSave{flex:1;min-height:44px}.quick-food #foodSave:disabled{opacity:.45;cursor:default}.quick-food details{margin-top:12px;color:var(--muted)}.quick-food summary{cursor:pointer}.quick-food #foodGrams{font-size:20px;font-weight:700}.quick-food #foodCancel[hidden]{display:none!important}.quick-food .food-choices[hidden]{display:none!important}
+.seat-quick{grid-column:1/-1;display:grid;gap:8px}.seat-quick[hidden]{display:none}.seat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.seat-saved{color:var(--green);font-size:12px}.seat-recommend{color:var(--accent);font-size:14px}.seat-recommend span{color:var(--muted);font-size:12px}.seat-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.seat-buttons .btn{min-width:0;padding:9px 3px;text-align:center}.seat-buttons .seat-recommended{border-color:var(--accent);color:var(--accent)}.seat-buttons .seat-active{background:#143e2a;color:var(--green);border-color:#2d6e4c}.seat-guide{font-size:12px;line-height:1.5;color:var(--text)}.machine summary{font-size:12px}
 </style>
 </head>
 <body>
-<main>
-<section class="hero"><h1>Gym <span class="accent">Progress</span></h1><p class="muted">3 φορές / εβδομάδα • Full Body • κιλά, επαναλήψεις, ιστορικό και πρόοδος.</p></section>
-<div class="stats"><div class="stat"><b id="week">0</b><span>Αυτή την εβδομάδα</span></div><div class="stat"><b id="total">0</b><span>Συνολικά sessions</span></div><div class="stat"><b id="volume">0</b><span>Συνολικό volume kg</span></div></div>
+<div class="container">
+  <section class="hero">
+    <h1>Gym <span class="accent">Progress</span> Tracker <small style="font-size:14px;color:var(--accent)">V12</small></h1>
+    <p>Προπόνηση • Διατροφή • Καθημερινή πρόοδος</p>
+  </section>
 
-<nav>
-<button class="tab active" data-tab="workout">Προπόνηση</button>
-<button class="tab" data-tab="history">Ιστορικό</button>
-<button class="tab" data-tab="progress">Πρόοδος</button>
-</nav>
+  <div class="topgrid">
+    <div class="stat"><div class="n" id="weekCount">0</div><div class="l">Προπονήσεις αυτή την εβδομάδα</div></div>
+    <div class="stat"><div class="n" id="totalCount">0</div><div class="l">Συνολικές προπονήσεις</div></div>
+    <div class="stat"><div class="n" id="totalVolume">0</div><div class="l">Συνολικός όγκος (kg)</div></div>
+    <div class="stat"><div class="n" id="bestSessions">0</div><div class="l">Σερί εβδομάδων ≥3 sessions</div></div>
+  </div>
 
-<section id="workout" class="section show">
-<div class="toolbar">
-<button class="day active" data-day="A">Ημέρα A</button><button class="day" data-day="B">Ημέρα B</button><button class="day" data-day="C">Ημέρα C</button>
-<input class="date" id="date" type="date">
+  <nav class="nav" id="nav">
+    <button class="active" data-tab="workout">Προπόνηση</button>
+    <button data-tab="nutrition">Διατροφή</button>
+    <button data-tab="history">Ιστορικό</button>
+    <button data-tab="progress">Πρόοδος</button>
+    <button data-tab="settings">Δεδομένα</button>
+  </nav>
+
+  <section class="section active" id="workout">
+    <div class="toolbar">
+      <div class="day-tabs" id="dayTabs"></div>
+      <button class="btn" id="addDayBtn">+ Νέα μέρα</button>
+      <button class="btn danger" id="deleteDayBtn" hidden>Διαγραφή μέρας</button>
+      <input class="datebox" id="sessionDate" type="date">
+    </div>
+    <div class="workout-title">
+      <div><h2 id="dayTitle">Ημέρα A</h2><small id="daySubtitle">Δύναμη • βασικές κινήσεις • όλο το σώμα</small></div>
+      <button class="btn" id="loadLast">Φόρτωσε προηγούμενα</button>
+    </div>
+    <div class="session-panel"><div class="history-head"><strong>Σημερινή πρόοδος</strong><span id="setCount" class="muted">0 / 0 σετ</span></div><progress id="setProgress" value="0" max="1"></progress><p class="muted" style="font-size:12px;margin:6px 0">Κάθε ✓ αποθηκεύει αμέσως κιλά και επαναλήψεις. Πάτησε ξανά για διόρθωση.</p><div class="timer-line"><span class="timer-number" id="restDisplay" role="timer">01:00</span><select id="restSeconds" aria-label="Διάρκεια διαλείμματος"><option value="30">30″</option><option value="45">45″</option><option value="60" selected>60″</option><option value="75">75″</option><option value="90">90″</option><option value="120">120″</option><option value="180">180″</option></select><button class="btn primary" id="restStart">Έναρξη</button><button class="btn" id="restStop">Μηδενισμός</button><label class="muted"><input type="checkbox" id="autoRest" checked> Αυτόματα μετά από ✓</label></div></div>
+    <details class="catalog-panel"><summary>+ ΠΡΟΣΘΗΚΗ ΑΣΚΗΣΗΣ</summary><div class="catalog-search"><input id="catalogSearch" type="search" placeholder="Αναζήτηση άσκησης…" aria-label="Αναζήτηση άσκησης"></div><div class="catalog-content" id="catalogList"></div></details>
+    <div id="removedExercisesBox"></div>
+    <div id="exerciseList"></div>
+  </section>
+
+  <section class="section" id="history">
+    <div class="workout-title"><div><h2>Ιστορικό</h2><small>Όλες οι αποθηκευμένες προπονήσεις</small></div></div>
+    <div id="historyList"></div>
+  </section>
+
+  <section class="section" id="progress">
+    <div class="workout-title"><div><h2>Πρόοδος ανά άσκηση</h2><small>Το γράφημα δείχνει το καλύτερο βάρος κάθε session</small></div></div>
+    <select id="exerciseSelect" class="datebox" style="width:100%;margin-bottom:10px"></select>
+    <div class="progress-card">
+      <h3 id="progressTitle">Άσκηση</h3>
+      <svg id="chart" class="chart" viewBox="0 0 900 180" preserveAspectRatio="none"></svg>
+      <div id="progressStats" class="muted" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+<section class="section" id="nutrition">
+<div class="workout-title"><div><h2>Ημερολόγιο διατροφής</h2><small>Καταγραφή ανά γεύμα • τοπική αποθήκευση</small></div></div>
+<div class="toolbar"><button class="btn" id="foodPrev">‹</button><input id="foodDate" class="datebox" type="date" aria-label="Ημερομηνία διατροφής"><button class="btn" id="foodNext">›</button><button class="btn" id="foodToday">Σήμερα</button></div>
+<div class="nutrition-grid"><div class="progress-card"><div class="muted">Θερμίδες</div><div class="macro-value" id="kcalTotal">0</div><progress id="kcalBar" value="0" max="2000"></progress><small id="kcalRemaining"></small></div><div class="progress-card"><div class="muted">Πρωτεΐνη</div><div class="macro-value" id="proteinTotal">0 g</div><progress id="proteinBar" value="0" max="150"></progress><small id="proteinRemaining"></small></div></div>
+<div class="progress-card"><details><summary>Ημερήσιοι στόχοι</summary><div class="food-grid"><label>Θερμίδες (kcal)<input type="number" id="goalKcal" min="1" max="10000" step="1"></label><label>Πρωτεΐνη (g)<input type="number" id="goalProtein" min="1" max="500" step="1"></label></div><button class="btn good" id="saveFoodGoals">Αποθήκευση στόχων</button><p class="muted small">Αρχικές ρυθμίσεις: 2.000 kcal και 150 g πρωτεΐνης. Άλλαξέ τες ανάλογα με τις ανάγκες σου.</p></details></div>
+<div class="progress-card quick-food"><h3 id="foodFormTitle">+ Γρήγορη καταγραφή</h3><form id="foodForm">
+<label>Γεύμα<select id="foodMeal"><option>Πρωινό</option><option>Μεσημεριανό</option><option>Βραδινό</option><option>Σνακ</option></select></label>
+<label>1. Βρες το φαγητό<input id="foodSearch" type="search" autocomplete="off" placeholder="π.χ. κοτόπουλο, γιαούρτι, πίτα"></label><small class="muted" id="foodChoiceHint">Συχνές επιλογές</small><div id="foodChoices" class="food-choices"></div>
+<div class="food-selected" id="foodSelected" aria-live="polite">Επίλεξε τρόφιμο από τη λίστα.</div>
+<label>2. Ποσότητα σε γραμμάρια<input id="foodGrams" type="number" inputmode="decimal" min="0.1" max="10000" step="any" required value="100"></label><div id="foodPortions" class="food-portions"></div>
+<div class="food-preview" id="foodPreview" aria-live="polite">Σύνολο μερίδας: —</div><div class="toolbar"><button class="btn primary" type="submit" id="foodSave" disabled>+ Προσθήκη</button><button class="btn" id="foodCancel" type="button" hidden>Ακύρωση</button></div>
+<details id="foodAdvanced"><summary>+ Δικό μου τρόφιμο / αλλαγή τιμών</summary><label>Όνομα τροφίμου<input id="foodName" required maxlength="100" placeholder="Όνομα τροφίμου"></label><div class="food-grid"><label>Θερμίδες / 100 g<input id="foodKcal" type="number" min="0" max="1000" step="any" required placeholder="kcal"></label><label>Πρωτεΐνη / 100 g<input id="foodProtein" type="number" min="0" max="100" step="any" required placeholder="g"></label></div><label class="food-check"><input type="checkbox" id="rememberFood"> Αποθήκευση στη λίστα τροφίμων</label></details></form><p class="muted small">Ενδεικτικές τιμές. Διόρθωσε τις τιμές από την ετικέτα όταν χρειάζεται.</p></div>
+<div id="foodLog"></div><div class="progress-card"><details><summary>Τελευταίες 7 ημέρες</summary><div id="foodWeek"></div></details></div>
+</section>
+  <section class="section" id="settings">
+    <div class="workout-title"><div><h2>Backup / Restore</h2><small>Τα δεδομένα αποθηκεύονται μόνο στη συσκευή σου (localStorage).</small></div></div>
+    <div class="progress-card">
+      <div class="toolbar">
+        <button class="btn" id="exportBtn">Export JSON</button>
+        <label class="btn">Import JSON<input id="importInput" type="file" accept=".json,application/json" hidden></label>
+        <button class="btn danger" id="clearBtn">Διαγραφή προπονήσεων</button>
+      </div>
+      <p class="muted">Tip: κάνε export ανά διαστήματα για backup, ειδικά πριν αλλάξεις κινητό ή browser.</p>
+    </div>
+<div class="progress-card"><h3>Εικόνες ασκήσεων · Offline</h3><p class="muted" id="imageStatus" aria-live="polite">Έλεγχος εικόνων…</p><p class="muted">Όλες οι εικόνες προέρχονται από τη βάση RepDB. Αποθήκευσέ τις μία φορά με Internet. Εναλλακτικά, κατέβασε το επίσημο ZIP και εισήγαγέ το εδώ χωρίς αποσυμπίεση.</p><div class="toolbar"><button class="btn primary" id="cacheImages">Αποθήκευση όλων των εικόνων</button><a class="btn" href="https://cdn.repdb.co/repdb-assets/site/repdb-free.zip" target="_blank" rel="noopener noreferrer">Επίσημο RepDB ZIP</a><label class="btn">Εισαγωγή ZIP<input type="file" id="repdbZip" accept=".zip,application/zip" hidden></label></div><p id="imageResult" class="muted" aria-live="polite"></p><p class="muted"><a href="https://repdb.co" target="_blank" rel="noopener noreferrer">Exercise data by RepDB (repdb.co)</a></p></div>
+  </section>
 </div>
-<div class="toolbar"><button id="loadLast">Φόρτωσε προηγούμενα</button><span class="muted" id="subtitle"></span></div>
-<div id="list"></div>
-</section>
 
-<section id="history" class="section"><div class="card"><h2>Ιστορικό</h2><div id="historyList"></div></div></section>
-
-<section id="progress" class="section">
-<div class="card"><h2>Πρόοδος</h2><select id="exerciseSelect" class="date" style="width:100%;margin:0 0 10px"></select><svg id="chart" viewBox="0 0 900 190" preserveAspectRatio="none"></svg><p class="muted" id="progText"></p></div>
-</section>
-</main>
-
-<footer><div><button id="clear">Καθαρισμός</button><button id="save" class="primary">Αποθήκευση προπόνησης</button></div></footer>
+<div class="footer-save">
+  <div class="inner">
+    <button class="btn" id="resetBtn">Καθαρισμός μη ολοκληρωμένων</button>
+    <button class="btn primary" id="saveBtn">Ολοκλήρωση προπόνησης</button>
+  </div>
+</div>
+<button class="rest-float" id="restFloat" hidden aria-label="Μετάβαση στο χρονόμετρο"></button><div class="toast" id="toast">Αποθηκεύτηκε ✓</div>
 
 <script>
-const P={
-A:{s:"Δύναμη • βασικές κινήσεις",e:[["Leg Press ή Squat","3×6–10",3,"leg-press"],["Bench Press","3×6–10",3,"bench-press"],["Lat Pulldown","3×8–12",3,"lat-pulldown"],["Leg Curl","3×10–15",3,"leg-curl"],["Lateral Raises","3×12–15",3,"lateral-raise"],["Biceps Curl","2×10–15",2,"bicep-curl"],["Triceps Pushdown","2×10–15",2,"tricep-pushdown"]]},
-B:{s:"Όγκος • ισορροπία",e:[["Hack Squat ή Leg Press","3×8–12",3,"hack-squat"],["Incline Dumbbell Press","3×8–12",3,"incline-db-press"],["Seated Cable Row","3×8–12",3,"seated-cable-row"],["Leg Press (πόδια ψηλά)","3×10–15",3,"leg-press"],["Shoulder Press","2–3×8–12",3,"machine-shoulder-press"],["Biceps Curl","2×10–15",2,"bicep-curl"],["Triceps Extension","2×10–15",2,"overhead-tricep-extension"]]},
-C:{s:"Σταθερότητα • πρόοδος",e:[["Leg Press ή Squat","3×8–12",3,"leg-press"],["Chest Press ή Dumbbell Bench","3×8–12",3,"chest-press-machine"],["Pull-ups ή Lat Pulldown","3×8–12",3,"pull-up"],["Leg Curl","3×10–15",3,"leg-curl"],["Lateral Raises","3×12–20",3,"lateral-raise"],["Biceps Curl","2×10–15",2,"bicep-curl"],["Triceps Pushdown","2×10–15",2,"tricep-pushdown"]]}
+const PROGRAM = {
+ A: {
+  subtitle:"Δύναμη • βασικές κινήσεις • όλο το σώμα",
+  exercises:[
+   ["Leg Press ή Squat","3×6–10",3],
+   ["Bench Press","3×6–10",3],
+   ["Lat Pulldown","3×8–12",3],
+   ["Leg Curl","3×10–15",3],
+   ["Lateral Raises","3×12–15",3],
+   ["Biceps Curl","2×10–15",2],
+   ["Triceps Pushdown","2×10–15",2]
+  ]},
+ B: {
+  subtitle:"Όγκος • ισορροπία • όλο το σώμα",
+  exercises:[
+   ["Hack Squat ή Leg Press","3×8–12",3],
+   ["Incline Dumbbell Press","3×8–12",3],
+   ["Seated Cable Row","3×8–12",3],
+   ["Hip Thrust","3×8–12",3],
+   ["Shoulder Press","2–3×8–12",3],
+   ["Biceps Curl","2×10–15",2],
+   ["Triceps Extension","2×10–15",2]
+  ]},
+ C: {
+  subtitle:"Σταθερότητα • πρόοδος • όλο το σώμα",
+  exercises:[
+   ["Leg Press ή Squat","3×8–12",3],
+   ["Chest Press ή Dumbbell Bench","3×8–12",3],
+   ["Pull-ups ή Lat Pulldown","3×8–12",3],
+   ["Leg Curl","3×10–15",3],
+   ["Lateral Raises","3×12–20",3],
+   ["Biceps Curl","2×10–15",2],
+   ["Triceps Pushdown","2×10–15",2]
+  ]}
 };
-let day="A",sessions=JSON.parse(localStorage.getItem("gymSessionsV2")||"[]");
-const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-q("#date").value=new Date().toISOString().slice(0,10);
-const img=(slug,phase)=>"https://exercise-dataset.com/images/flat/"+slug+"-"+phase+".webp";
-function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]))}
-function lastEx(name){for(const s of [...sessions].sort((a,b)=>b.date.localeCompare(a.date))){const e=s.exercises.find(x=>x.name===name);if(e)return e}return null}
-function render(){
- q("#subtitle").textContent=P[day].s;
- q("#list").innerHTML=P[day].e.map((e,i)=>{const [name,target,n,slug]=e,L=lastEx(name);return `
- <article class="exercise" data-i="${i}">
- <div class="eh"><h3>${esc(name)}</h3><span class="target">${target}</span></div>
- <div class="last">${L?"Προηγούμενο: "+L.sets.map(x=>`${x.weight}kg×${x.reps}`).join(" · "):"Δεν υπάρχει προηγούμενη καταγραφή"}</div>
- <div class="visual"><img src="${img(slug,"start")}" alt=""><div class="arrow">→</div><img src="${img(slug,"peak")}" alt=""></div>
- ${Array.from({length:n},(_,j)=>`<div class="set"><b>S${j+1}</b><div class="box"><input class="w" type="number" min="0" step=".5" placeholder="0"><span>kg</span></div><div class="box"><input class="r" type="number" min="0" step="1" placeholder="0"><span>reps</span></div><button class="check">✓</button></div>`).join("")}
- <div class="notes"><textarea placeholder="Σημείωση..."></textarea></div></article>`}).join("");
- qa(".check").forEach(b=>b.onclick=()=>b.classList.toggle("done"));
+
+
+
+const CATALOG = {
+ "Πόδια & γλουτοί": ["Leg Extension","Seated Leg Curl","Lying Leg Curl","Glute Drive Machine","Hip Abduction Machine","Hip Adduction Machine","Calf Raise Machine","Standing Calf Raise","Goblet Squat","Bulgarian Split Squat","Walking Lunges","Dumbbell Step-up","Smith Machine Squat","Cable Glute Kickback"],
+ "Στήθος": ["Incline Chest Press Machine","Decline Chest Press Machine","Pec Deck / Chest Fly","Cable Chest Fly","Incline Cable Fly","Push-ups","Dumbbell Fly"],
+ "Πλάτη": ["Chest-Supported Row","Machine Row","Single-Arm Cable Row","Straight-Arm Pulldown","Assisted Pull-up","Close-Grip Lat Pulldown","Dumbbell One-Arm Row","Back Extension"],
+ "Ώμοι": ["Machine Shoulder Press","Dumbbell Shoulder Press","Cable Lateral Raise","Rear Delt Fly Machine","Face Pull","Front Raise"],
+ "Δικέφαλοι": ["Hammer Curl","Preacher Curl Machine","Cable Biceps Curl","Incline Dumbbell Curl","Concentration Curl"],
+ "Τρικέφαλοι": ["Overhead Cable Triceps Extension","Rope Pushdown","Dips Machine","Close-Grip Chest Press"],
+ "Κορμός": ["Cable Crunch","Abdominal Crunch Machine","Plank","Side Plank","Hanging Knee Raise","Pallof Press"]
+};
+
+const SEAT_HINTS = new Set(["Chest Press ή Dumbbell Bench","Incline Chest Press Machine","Decline Chest Press Machine","Shoulder Press","Machine Shoulder Press","Seated Cable Row","Machine Row","Chest-Supported Row","Lat Pulldown","Pull-ups ή Lat Pulldown","Close-Grip Lat Pulldown","Abdominal Crunch Machine","Preacher Curl Machine","Triceps Extension"]);
+let machineSettings=JSON.parse(localStorage.getItem("gymMachineSettingsV1")||"{}");
+let restPrefs=JSON.parse(localStorage.getItem("gymRestPrefsV1")||'{"seconds":60,"auto":true}');
+let restDeadline=0, restInterval=null;
+let currentDay="A";
+try{if(localStorage.getItem("gymSessionsV1")===null){const old=JSON.parse(localStorage.getItem("gymSessionsV2")||"[]");if(Array.isArray(old)&&old.length)localStorage.setItem("gymSessionsV1",JSON.stringify(old));}}catch(e){}
+let sessions = JSON.parse(localStorage.getItem("gymSessionsV1") || "[]");
+let extraExercises = JSON.parse(localStorage.getItem("gymExtraExercisesV1") || "{}");
+let customDays = JSON.parse(localStorage.getItem("gymCustomDaysV1") || "[]");
+let removedExercises = JSON.parse(localStorage.getItem("gymRemovedExercisesV1") || "{}");
+let archivedCustomDays = JSON.parse(localStorage.getItem("gymArchivedDaysV1") || "[]");
+function syncCustomDays(){
+  Object.keys(PROGRAM).filter(id=>id.startsWith("custom-")).forEach(id=>delete PROGRAM[id]);
+  customDays.forEach(day=>{if(day && day.id && day.id.startsWith("custom-"))PROGRAM[day.id]={subtitle:"Προσαρμοσμένη προπόνηση",exercises:[]};});
+  if(!PROGRAM[currentDay])currentDay="A";
 }
-function collect(){return {id:Date.now(),date:q("#date").value,day,exercises:qa(".exercise").map((c,i)=>({name:P[day].e[i][0],sets:qaFrom(c,".set").map(r=>({weight:+r.querySelector(".w").value||0,reps:+r.querySelector(".r").value||0,done:r.querySelector(".check").classList.contains("done")})),note:c.querySelector("textarea").value.trim()}))}}
-function qaFrom(el,s){return [...el.querySelectorAll(s)]}
+syncCustomDays();
+function getDayLabel(id){const day=customDays.find(d=>d.id===id)||archivedCustomDays.find(d=>d.id===id);return day?day.name:`Ημέρα ${id}`;}
+function renderDayTabs(){
+  $("#dayTabs").innerHTML=Object.keys(PROGRAM).map(id=>`<button type="button" class="btn day ${id===currentDay?"primary":""}" data-day="${esc(id)}">${esc(getDayLabel(id))}</button>`).join("");
+  $("#deleteDayBtn").hidden=!customDays.some(d=>d.id===currentDay);
+  $$(".day").forEach(b=>b.onclick=()=>{currentDay=b.dataset.day;renderDayTabs();renderWorkout();});
+}
+function addDay(){
+  const fallback=`Ημέρα ${String.fromCharCode(68+customDays.length)}`;
+  const name=prompt("Όνομα νέας μέρας:",fallback);
+  if(name===null||!name.trim())return;
+  const id=`custom-${Date.now()}`;
+  customDays.push({id,name:name.trim()});
+  PROGRAM[id]={subtitle:"Προσαρμοσμένη προπόνηση",exercises:[]};
+  extraExercises[id]=[];
+  localStorage.setItem("gymCustomDaysV1",JSON.stringify(customDays));
+  localStorage.setItem("gymExtraExercisesV1",JSON.stringify(extraExercises));
+  currentDay=id;renderDayTabs();renderWorkout();renderAll();showToast("Η νέα μέρα προστέθηκε ✓");
+}
+function deleteCurrentDay(){
+  const day=customDays.find(d=>d.id===currentDay);if(!day)return;
+  const saved=sessions.filter(s=>s.day===day.id).length;
+  const detail=saved?` Οι ${saved} αποθηκευμένες προπονήσεις θα παραμείνουν στο ιστορικό.`:"";
+  if(!confirm(`Να διαγραφεί η μέρα «${day.name}» μαζί με τις ασκήσεις της; Οι μη αποθηκευμένες καταγραφές θα χαθούν.${detail}`))return;
+  archivedCustomDays=[...archivedCustomDays.filter(d=>d.id!==day.id),{id:day.id,name:day.name}];
+  customDays=customDays.filter(d=>d.id!==day.id);
+  delete PROGRAM[day.id];delete extraExercises[day.id];delete removedExercises[day.id];
+  currentDay="A";
+  localStorage.setItem("gymCustomDaysV1",JSON.stringify(customDays));
+  localStorage.setItem("gymExtraExercisesV1",JSON.stringify(extraExercises));
+  localStorage.setItem("gymRemovedExercisesV1",JSON.stringify(removedExercises));
+  localStorage.setItem("gymArchivedDaysV1",JSON.stringify(archivedCustomDays));
+  renderDayTabs();renderWorkout();renderAll();showToast("Η μέρα διαγράφηκε ✓");
+}
+function getDayExercises(day=currentDay){
+  const removed=removedExercises[day]||[];
+  return [...(PROGRAM[day]?.exercises||[]).filter(e=>!removed.includes(e[0])),...(extraExercises[day]||[])];
+}
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+$("#sessionDate").value = localDate();
+function activeSession(){return sessions.find(s=>s.inProgress===true&&s.day===currentDay&&s.date===$("#sessionDate").value);}
+function commitSessions(next){try{localStorage.setItem("gymSessionsV1",JSON.stringify(next));sessions=next;return true;}catch(e){alert("Δεν ήταν δυνατή η αποθήκευση. Έλεγξε τον χώρο του browser και δοκίμασε ξανά.");return false;}}
+function setRowDone(row,done){const b=row.querySelector(".check");b.classList.toggle("done",done);b.setAttribute("aria-pressed",String(done));row.querySelector(".weight").readOnly=done;row.querySelector(".reps").readOnly=done;row.classList.toggle("saved-set",done);}
+function restoreActive(){const session=activeSession();$$('.exercise').forEach((card,ei)=>{const ex=session?.exercises.find(e=>e.name===getDayExercises()[ei][0]);card.querySelector('.exnote').value=ex?.note||'';[...card.querySelectorAll('.setrow')].forEach((row,si)=>{const x=ex?.sets.find(z=>z.setIndex===si);if(x){row.querySelector('.weight').value=x.weight;row.querySelector('.reps').value=x.reps;}setRowDone(row,!!x);});});}
+function toggleSavedSet(button){
+  const row=button.closest('.setrow'), card=button.closest('.exercise'), ei=Number(card.dataset.ei), si=[...card.querySelectorAll('.setrow')].indexOf(row), [name,target]=getDayExercises()[ei];
+  const w=row.querySelector('.weight'), r=row.querySelector('.reps'), done=!button.classList.contains('done');
+  if(done&&(w.value===''||r.value===''||!Number.isFinite(Number(w.value))||Number(w.value)<0||!Number.isInteger(Number(r.value))||Number(r.value)<=0)){alert('Συμπλήρωσε κιλά (0 για σωματικό βάρος) και θετικό αριθμό επαναλήψεων.');return;}
+  const old=activeSession();if(!done&&!old)return;
+  const next=old?JSON.parse(JSON.stringify(old)):{id:Date.now(),date:$("#sessionDate").value||localDate(),day:currentDay,inProgress:true,exercises:[]};
+  let ex=next.exercises.find(e=>e.name===name);if(!ex){ex={name,target,sets:[],note:''};next.exercises.push(ex);}
+  ex.sets=ex.sets.filter(x=>x.setIndex!==si);ex.note=card.querySelector('.exnote').value.trim();
+  if(done)ex.sets.push({setIndex:si,weight:Number(w.value),reps:Number(r.value),done:true,savedAt:new Date().toISOString()});
+  ex.sets.sort((a,b)=>a.setIndex-b.setIndex);next.exercises=next.exercises.filter(e=>e.sets.length);
+  const updated=sessions.filter(s=>s!==old);if(next.exercises.length)updated.push(next);
+  if(!commitSessions(updated))return;
+  setRowDone(row,done);updateSetProgress();renderAll();showToast(done?`Σετ ${si+1}: ${w.value} kg × ${r.value} — αποθηκεύτηκε ✓`:'Το σετ ξεκλειδώθηκε για διόρθωση');
+  if(done&&$("#autoRest").checked)startRest();
+}
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+const REPDB_VARIANTS={"Leg Press ή Squat":["leg-press","squat"],"Bench Press":["bench-press"],"Lat Pulldown":["lat-pulldown"],"Leg Curl":["seated-leg-curl"],"Lateral Raises":["lateral-raise"],"Biceps Curl":["bicep-curl"],"Triceps Pushdown":["v-bar-tricep-pushdown"],"Hack Squat ή Leg Press":["hack-squat","leg-press"],"Incline Dumbbell Press":["incline-db-press"],"Seated Cable Row":["seated-cable-row"],"Hip Thrust":["hip-thrust"],"Shoulder Press":["machine-shoulder-press"],"Triceps Extension":["machine-triceps-extension"],"Chest Press ή Dumbbell Bench":["chest-press-machine","db-bench-press"],"Pull-ups ή Lat Pulldown":["pull-up","lat-pulldown"],"Leg Press (πόδια ψηλά)":["high-foot-leg-press"],"Leg Extension":["leg-extension"],"Seated Leg Curl":["seated-leg-curl"],"Lying Leg Curl":["leg-curl"],"Glute Drive Machine":["plate-loaded-glute-drive"],"Hip Abduction Machine":["hip-abduction"],"Hip Adduction Machine":["hip-adduction"],"Calf Raise Machine":["machine-calf-raise"],"Standing Calf Raise":["standing-calf-raise"],"Goblet Squat":["goblet-squat"],"Bulgarian Split Squat":["bulgarian-split-squat"],"Walking Lunges":["walking-lunge"],"Smith Machine Squat":["smith-machine-squat"],"Cable Glute Kickback":["cable-kickback"],"Pec Deck / Chest Fly":["machine-chest-fly"],"Cable Chest Fly":["cable-fly"],"Push-ups":["push-up"],"Dumbbell Fly":["db-fly"],"Chest-Supported Row":["chest-supported-machine-row"],"Machine Row":["chest-supported-machine-row"],"Single-Arm Cable Row":["one-arm-seated-cable-row"],"Straight-Arm Pulldown":["straight-arm-pulldown"],"Assisted Pull-up":["assisted-pull-ups"],"Close-Grip Lat Pulldown":["close-grip-lat-pulldown"],"Dumbbell One-Arm Row":["single-arm-db-row"],"Back Extension":["back-extension"],"Machine Shoulder Press":["machine-shoulder-press"],"Dumbbell Shoulder Press":["dumbbell-shoulder-press"],"Cable Lateral Raise":["cable-lateral-raise"],"Rear Delt Fly Machine":["machine-reverse-fly"],"Face Pull":["face-pull"],"Front Raise":["dumbbell-front-raise"],"Hammer Curl":["hammer-curl"],"Preacher Curl Machine":["machine-preacher-curl"],"Cable Biceps Curl":["cable-curl"],"Incline Dumbbell Curl":["incline-db-curl"],"Concentration Curl":["concentration-curl"],"Overhead Cable Triceps Extension":["cable-overhead-tricep-extension"],"Dips Machine":["seated-dip-machine"],"Cable Crunch":["cable-crunch"],"Abdominal Crunch Machine":["machine-seated-crunch"],"Plank":["plank"],"Side Plank":["side-plank"],"Hanging Knee Raise":["hanging-knee-raise"],"Pallof Press":["cable-pallof-press"],"Incline Chest Press Machine":["chest-press-machine","incline-db-press"],"Decline Chest Press Machine":["chest-press-machine","decline-bench-press"],"Incline Cable Fly":["cable-fly"],"Dumbbell Step-up":["db-step-up-to-balance"],"Rope Pushdown":["tricep-pushdown"],"Close-Grip Chest Press":["close-grip-bench-press","close-grip-db-bench-press"]};
+const REPDB_FRAMES={"assisted-pull-ups":["assisted-pull-ups-start.webp","assisted-pull-ups-peak.webp"],"back-extension":["back-extension-start.webp","back-extension-peak.webp"],"bench-press":["bench-press-start.webp","bench-press-peak.webp"],"bicep-curl":["bicep-curl-start.webp","bicep-curl-peak.webp"],"bulgarian-split-squat":["bulgarian-split-squat-start.webp","bulgarian-split-squat-peak.webp"],"cable-crunch":["cable-crunch-start.webp","cable-crunch-peak.webp"],"cable-curl":["cable-curl-start.webp","cable-curl-peak.webp"],"cable-fly":["cable-fly-start.webp","cable-fly-peak.webp"],"cable-kickback":["cable-kickback-start.webp","cable-kickback-peak.webp"],"cable-lateral-raise":["cable-lateral-raise-start.webp","cable-lateral-raise-peak.webp"],"cable-overhead-tricep-extension":["cable-overhead-tricep-extension-start.webp","cable-overhead-tricep-extension-peak.webp"],"cable-pallof-press":["cable-pallof-press-start.webp","cable-pallof-press-peak.webp"],"chest-press-machine":["chest-press-machine-start.webp","chest-press-machine-peak.webp"],"chest-supported-machine-row":["chest-supported-machine-row-start.webp","chest-supported-machine-row-peak.webp"],"close-grip-bench-press":["close-grip-bench-press-start.webp","close-grip-bench-press-peak.webp"],"close-grip-db-bench-press":["close-grip-db-bench-press-start.webp","close-grip-db-bench-press-peak.webp"],"close-grip-lat-pulldown":["close-grip-lat-pulldown-start.webp","close-grip-lat-pulldown-peak.webp"],"concentration-curl":["concentration-curl-start.webp","concentration-curl-peak.webp"],"db-bench-press":["db-bench-press-start.webp","db-bench-press-peak.webp"],"db-fly":["db-fly-start.webp","db-fly-peak.webp"],"db-step-up-to-balance":["db-step-up-to-balance-start.webp","db-step-up-to-balance-peak.webp"],"decline-bench-press":["decline-bench-press-start.webp","decline-bench-press-peak.webp"],"dumbbell-front-raise":["dumbbell-front-raise-start.webp","dumbbell-front-raise-peak.webp"],"dumbbell-shoulder-press":["dumbbell-shoulder-press-start.webp","dumbbell-shoulder-press-peak.webp"],"face-pull":["face-pull-start.webp","face-pull-peak.webp"],"goblet-squat":["goblet-squat-start.webp","goblet-squat-peak.webp"],"hack-squat":["hack-squat-start.webp","hack-squat-peak.webp"],"hammer-curl":["hammer-curl-start.webp","hammer-curl-peak.webp"],"hanging-knee-raise":["hanging-knee-raise-start.webp","hanging-knee-raise-peak.webp"],"high-foot-leg-press":["high-foot-leg-press-start.webp","high-foot-leg-press-peak.webp"],"hip-abduction":["hip-abduction-start.webp","hip-abduction-peak.webp"],"hip-adduction":["hip-adduction-start.webp","hip-adduction-peak.webp"],"hip-thrust":["hip-thrust-start.webp","hip-thrust-peak.webp"],"incline-db-curl":["incline-db-curl-start.webp","incline-db-curl-peak.webp"],"incline-db-press":["incline-db-press-start.webp","incline-db-press-peak.webp"],"lat-pulldown":["lat-pulldown-start.webp","lat-pulldown-peak.webp"],"lateral-raise":["lateral-raise-start.webp","lateral-raise-peak.webp"],"leg-curl":["leg-curl-start.webp","leg-curl-peak.webp"],"leg-extension":["leg-extension-start.webp","leg-extension-peak.webp"],"leg-press":["leg-press-start.webp","leg-press-peak.webp"],"machine-calf-raise":["machine-calf-raise-start.webp","machine-calf-raise-peak.webp"],"machine-chest-fly":["machine-chest-fly-start.webp","machine-chest-fly-peak.webp"],"machine-preacher-curl":["machine-preacher-curl-start.webp","machine-preacher-curl-peak.webp"],"machine-reverse-fly":["machine-reverse-fly-start.webp","machine-reverse-fly-peak.webp"],"machine-seated-crunch":["machine-seated-crunch-start.webp","machine-seated-crunch-peak.webp"],"machine-shoulder-press":["machine-shoulder-press-start.webp","machine-shoulder-press-peak.webp"],"machine-triceps-extension":["machine-triceps-extension-start.webp","machine-triceps-extension-peak.webp"],"one-arm-seated-cable-row":["one-arm-seated-cable-row-start.webp","one-arm-seated-cable-row-peak.webp"],"plank":["plank-main.webp"],"plate-loaded-glute-drive":["plate-loaded-glute-drive-start.webp","plate-loaded-glute-drive-peak.webp"],"pull-up":["pull-up-start.webp","pull-up-peak.webp"],"push-up":["push-up-start.webp","push-up-peak.webp"],"seated-cable-row":["seated-cable-row-start.webp","seated-cable-row-peak.webp"],"seated-dip-machine":["seated-dip-machine-start.webp","seated-dip-machine-peak.webp"],"seated-leg-curl":["seated-leg-curl-start.webp","seated-leg-curl-peak.webp"],"side-plank":["side-plank-main.webp"],"single-arm-db-row":["single-arm-db-row-start.webp","single-arm-db-row-peak.webp"],"smith-machine-squat":["smith-machine-squat-start.webp","smith-machine-squat-peak.webp"],"squat":["squat-start.webp","squat-peak.webp"],"standing-calf-raise":["standing-calf-raise-start.webp","standing-calf-raise-peak.webp"],"straight-arm-pulldown":["straight-arm-pulldown-start.webp","straight-arm-pulldown-peak.webp"],"tricep-pushdown":["tricep-pushdown-start.webp","tricep-pushdown-peak.webp"],"v-bar-tricep-pushdown":["v-bar-tricep-pushdown-start.webp","v-bar-tricep-pushdown-peak.webp"],"walking-lunge":["walking-lunge-start.webp","walking-lunge-peak.webp"]};
+const REPDB_NAMES={"leg-press":"Leg Press","squat":"Barbell Back Squat","hack-squat":"Hack Squat","db-bench-press":"Dumbbell Bench Press","chest-press-machine":"Machine Chest Press","pull-up":"Pull-Up","lat-pulldown":"Lat Pulldown","machine-reverse-fly":"Machine Reverse Fly","incline-db-press":"Incline Dumbbell Press","decline-bench-press":"Decline Dumbbell Bench Press","cable-fly":"Cable Fly","db-step-up-to-balance":"Dumbbell Step-Up to Balance","tricep-pushdown":"Cable Tricep Pushdown","close-grip-bench-press":"Close-Grip Bench Press","close-grip-db-bench-press":"Close-Grip Dumbbell Bench Press","chest-supported-machine-row":"Chest-Supported Machine Row","v-bar-tricep-pushdown":"V-Bar Tricep Pushdown","bicep-curl":"Dumbbell Biceps Curl","lateral-raise":"Dumbbell Lateral Raise","hip-thrust":"Barbell Hip Thrust","leg-curl":"Lying Leg Curl","bench-press":"Barbell Bench Press","plank":"Plank","side-plank":"Side Plank"};
+const REPDB_NOTES={"Incline Chest Press Machine":"Δεν υπάρχει ειδική εικόνα για επικλινές μηχάνημα στη δωρεάν βάση. Επίλεξε οριζόντιο μηχάνημα ή επικλινή πάγκο με αλτήρες ως οπτική αναφορά, όχι ως ακριβή επίδειξη.","Decline Chest Press Machine":"Δεν υπάρχει ειδική εικόνα για κατακλινές μηχάνημα. Οι διαθέσιμες αναφορές είναι οριζόντιο μηχάνημα ή κατακλινής πάγκος με αλτήρες.","Incline Cable Fly":"Η εικόνα δείχνει γενικό Cable Fly, όχι ειδικά την επικλινή παραλλαγή.","Dumbbell Step-up":"Η εικόνα δείχνει την παραλλαγή με ανύψωση του ελεύθερου γονάτου.","Rope Pushdown":"Γενική επίδειξη Cable Tricep Pushdown· δεν απεικονίζει ειδικά λαβή σχοινιού.","Close-Grip Chest Press":"Επίδειξη στενής λαβής σε πάγκο, όχι ειδικό μηχάνημα.","Machine Row":"Επίδειξη μηχανήματος με στήριξη στήθους."};
+const REPDB_EXAMPLE={"leg-press-start.webp":"data:image/webp;base64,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","leg-press-peak.webp":"data:image/webp;base64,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"};
+
+const IMAGE_BASES=['https://exercise-dataset.com/images/flat/','https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/','https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/','https://huggingface.co/datasets/RepDB/exercise-dataset/resolve/main/images/flat/'];
+const REQUIRED_IMAGES=[...new Set(Object.values(REPDB_FRAMES).flat())];
+let personalPhotos={};try{personalPhotos=JSON.parse(localStorage.getItem('gymPersonalPhotosV1')||'{}')||{};}catch{}
+const photoChoice={};
+const MATRIX_VIDEOS={'Leg Press ή Squat':['PpbCmMe5euM','Matrix Versa Leg Press'],'Leg Curl':['FlcLl-lVVgY','Matrix Ultra Seated Leg Curl'],'Seated Leg Curl':['FlcLl-lVVgY','Matrix Ultra Seated Leg Curl']};
+let imageDBPromise;
+function imageDB(){if(!imageDBPromise)imageDBPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(Error('IndexedDB unavailable'));return;}const r=indexedDB.open('gymRepDBImagesV1',1);r.onupgradeneeded=()=>r.result.createObjectStore('images');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});return imageDBPromise;}
+async function cacheGet(name){try{const db=await imageDB();return await new Promise((ok,no)=>{const r=db.transaction('images','readonly').objectStore('images').get(name);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}catch{return null;}}
+async function cachePut(name,blob){const db=await imageDB();return await new Promise((ok,no)=>{const t=db.transaction('images','readwrite');t.objectStore('images').put(blob,name);t.oncomplete=()=>ok();t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
+async function cacheKeys(){const db=await imageDB();return await new Promise((ok,no)=>{const r=db.transaction('images').objectStore('images').getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
+function isWebp(a){return a.length>=12&&String.fromCharCode(...a.slice(0,4))==='RIFF'&&String.fromCharCode(...a.slice(8,12))==='WEBP';}
+async function validatedBlob(blob){if(!isWebp(new Uint8Array(await blob.slice(0,12).arrayBuffer())))throw Error('Not a WebP image');return new Blob([blob],{type:'image/webp'});}
+async function downloadImage(name){const existing=await cacheGet(name);if(existing)return existing;for(const base of IMAGE_BASES){try{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000);let r;try{r=await fetch(base+name,{signal:ctl.signal});}finally{clearTimeout(timer);}if(!r.ok)continue;const blob=await validatedBlob(await r.blob());await cachePut(name,blob);return blob;}catch{}}throw Error(name);}
+function repdbImage(filename,alt){const im=document.createElement('img');im.className='exercise-photo';im.alt=alt;im.loading='lazy';im.decoding='async';let i=0,objectURL='';const choices=IMAGE_BASES.map(base=>base+filename);if(REPDB_EXAMPLE[filename])choices.push(REPDB_EXAMPLE[filename]);function next(){if(objectURL){URL.revokeObjectURL(objectURL);objectURL='';}if(i<choices.length){im.src=choices[i++];}else{const t=document.createElement('div');t.className='exercise-photo photo-unavailable';t.style.cssText='display:grid;place-items:center;padding:8px;box-sizing:border-box;color:#233b49;text-align:center;font-size:12px';t.textContent='Δεν φορτώθηκε. Εισαγωγή εικόνων από Δεδομένα.';im.replaceWith(t);}}im.onerror=next;im.onload=()=>{if(objectURL){URL.revokeObjectURL(objectURL);objectURL='';}};cacheGet(filename).then(blob=>{if(blob){objectURL=URL.createObjectURL(blob);im.src=objectURL;}else next();});return im;}
+function variantLabel(id){return REPDB_NAMES[id]||id.split('-').map(x=>x[0].toUpperCase()+x.slice(1)).join(' ');}
+async function imageStatus(){try{const keys=new Set(await cacheKeys());const n=REQUIRED_IMAGES.filter(k=>keys.has(k)).length;document.querySelector('#imageStatus').textContent=`${n}/${REQUIRED_IMAGES.length} αρχεία εικόνων αποθηκευμένα για offline χρήση.`;}catch{document.querySelector('#imageStatus').textContent='Η αποθήκευση εικόνων δεν υποστηρίζεται σε αυτήν την προβολή. Άνοιξε το HTML σε Chrome.';}}
+let imageBusy=false;
+async function runImageTask(fn){if(imageBusy)return;imageBusy=true;const b=document.querySelector('#cacheImages'),input=document.querySelector('#repdbZip');b.disabled=true;input.disabled=true;try{await fn();}catch(e){document.querySelector('#imageResult').textContent='Δεν ολοκληρώθηκε: '+(e.message||'Σφάλμα αρχείου');}finally{imageBusy=false;b.disabled=false;input.disabled=false;await imageStatus();document.querySelectorAll('.photo-panel').forEach(refreshPhoto);}}
+async function cacheAllImages(){await runImageTask(async()=>{await imageDB();let count=0,failed=0;let queue=[...REQUIRED_IMAGES];const result=document.querySelector('#imageResult');await Promise.all(Array.from({length:5},async()=>{while(queue.length){const file=queue.shift();try{await downloadImage(file);}catch{failed++;}count++;result.textContent=`Επεξεργασία ${count}/${REQUIRED_IMAGES.length} · αποτυχίες ${failed}`;}}));result.textContent=failed?`Δεν αποθηκεύτηκαν ${failed} αρχεία. Δοκίμασε ξανά ή εισήγαγε το επίσημο ZIP.`:'Όλες οι εικόνες αποθηκεύτηκαν στη συσκευή ✓';});}
+// ZIP central directory reader: imports only the illustrations used by the app, not the whole dataset.
+async function importRepdbZip(file){await runImageTask(async()=>{await imageDB();const tailSize=Math.min(file.size,65557),tail=new DataView(await file.slice(file.size-tailSize).arrayBuffer());let e=-1;for(let i=tail.byteLength-22;i>=0;i--){if(tail.getUint32(i,true)===0x06054b50&&i+22+tail.getUint16(i+20,true)===tail.byteLength){e=i;break;}}if(e<0)throw Error('Δεν βρέθηκε έγκυρο ZIP.');const n=tail.getUint16(e+10,true),size=tail.getUint32(e+12,true),offset=tail.getUint32(e+16,true);if(n===65535||size===0xffffffff||offset===0xffffffff||offset+size>file.size)throw Error('Το ZIP δεν υποστηρίζεται.');const dir=await file.slice(offset,offset+size).arrayBuffer(),dv=new DataView(dir),wanted=new Set(REQUIRED_IMAGES),seen=new Set();let p=0;const status=document.querySelector('#imageResult');for(let i=0;i<n;i++){if(p+46>dv.byteLength||dv.getUint32(p,true)!==0x02014b50)throw Error('Μη έγκυρος κατάλογος ZIP.');const method=dv.getUint16(p+10,true),compressed=dv.getUint32(p+20,true),uncompressed=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),at=dv.getUint32(p+42,true);const path=new TextDecoder().decode(new Uint8Array(dir,p+46,nl)).replaceAll('\\','/'),name=path.split('/').pop();p+=46+nl+xl+cl;if(!wanted.has(name)||seen.has(name)||!/(^|\/)images\/flat\//i.test(path))continue;if(uncompressed>2e6||compressed>2e6)continue;const h=new DataView(await file.slice(at,at+30).arrayBuffer());if(h.byteLength!==30||h.getUint32(0,true)!==0x04034b50)continue;const a=at+30+h.getUint16(26,true)+h.getUint16(28,true);let blob=file.slice(a,a+compressed);if(method===8){if(!window.DecompressionStream)throw Error('Χρειάζεται νεότερη έκδοση Chrome.');blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();}else if(method!==0)continue;await cachePut(name,await validatedBlob(blob));seen.add(name);status.textContent=`Εισαγωγή ${seen.size}/${wanted.size} εικόνων…`;}if(!seen.size)throw Error('Το ZIP δεν περιέχει τις εικόνες RepDB (images/flat/).');status.textContent=`Εισήχθησαν ${seen.size}/${wanted.size} εικόνες. ${seen.size===wanted.size?'Όλες διαθέσιμες offline ✓':'Ορισμένα αρχεία λείπουν από το ZIP.'}`;});}
+
+function demoBlock(name){return `<section class="photo-panel" data-exercise-photo="${esc(name)}"><div class="photo-content"></div><div class="photo-tools"><label class="btn personal-photo-btn">+ Δική μου φωτογραφία<input type="file" accept="image/*" class="photo-upload" hidden></label><button class="btn danger photo-remove" type="button" hidden>Διαγραφή φωτογραφιών</button></div><div class="photo-caption" style="padding-bottom:0">Μπορείς να φωτογραφίσεις το πραγματικό μηχάνημα ή την πινακίδα οδηγιών του. Έως 2 φωτογραφίες ανά άσκηση.</div></section>`;}
+function photoImg(src,alt,backup=''){const im=document.createElement('img');im.className='reference-photo';im.alt=alt;im.loading='lazy';im.src=src;im.onerror=()=>{if(backup){im.src=backup;backup='';return;}const t=document.createElement('div');t.className='photo-unavailable';t.textContent='Η φωτογραφία δεν φορτώθηκε. Χρησιμοποίησε τον σύνδεσμο επίδειξης.';im.replaceWith(t);};return im;}
+
+function refreshPhoto(panel){
+ const name=panel.dataset.exercisePhoto,box=panel.querySelector('.photo-content'),mine=Array.isArray(personalPhotos[name])?personalPhotos[name].filter(x=>typeof x==='string'&&/^data:image\/jpeg;base64,/.test(x)):[],options=REPDB_VARIANTS[name]||[],id=options.includes(photoChoice[name])?photoChoice[name]:options[0],video=MATRIX_VIDEOS[name];
+ const matrix=!!seatGuide(name)||/Machine|Matrix|Leg Press|Hack Squat/.test(name);
+ const query=matrix?`${name.replaceAll(' ή ',' / ')} Matrix Fitness exercise demonstration`:`${name} exercise demonstration`;
+ const search='https://www.youtube.com/results?search_query='+encodeURIComponent(query);
+ box.innerHTML=`<div class="photo-heading"><strong>${mine.length?'Οι φωτογραφίες μου':'Εικόνες άσκησης'}</strong>${options.length>1&&!mine.length?`<select class="photo-variant" aria-label="Παραλλαγή άσκησης">${options.map(x=>`<option value="${esc(x)}" ${x===id?'selected':''}>${esc(variantLabel(x))}</option>`).join('')}</select>`:''}</div><div class="reference-grid"></div><div class="photo-caption reference-label"></div><div class="photo-links"><a class="btn" href="${esc(video?'https://www.youtube.com/watch?v='+video[0]:search)}" target="_blank" rel="noopener noreferrer">${video?'▶ '+esc(video[1]):'▶ Αναζήτηση επίδειξης '+(matrix?'Matrix':'άσκησης')}</a></div>`;
+ const grid=box.querySelector('.reference-grid'),label=box.querySelector('.reference-label');
+ if(mine.length){mine.forEach((src,i)=>grid.append(photoImg(src,`${name} — δική μου φωτογραφία ${i+1}`)));label.textContent='Αποθηκευμένες στη συσκευή σου · χωρίς Internet.';}
+ else if(id){const frames=REPDB_FRAMES[id];grid.className='exercise-demo';frames.forEach((file,i)=>{if(i){const arrow=document.createElement('span');arrow.className='pose-arrow';arrow.textContent='→';arrow.setAttribute('aria-hidden','true');grid.append(arrow);}const im=repdbImage(file,variantLabel(id)+(frames.length===1?' — θέση':i?' — τελική θέση':' — αρχική θέση'));if(frames.length===1)im.classList.add('single');grid.append(im);});label.textContent=(frames.length===1?'Στατική θέση':'Αρχική → τελική θέση')+' · '+variantLabel(id)+' · ';const link=document.createElement('a');link.href='https://repdb.co';link.target='_blank';link.rel='noopener noreferrer';link.textContent='RepDB';label.append(link);if(REPDB_NOTES[name]){const n=document.createElement('p');n.style.cssText='margin:7px 0;color:var(--muted);font-size:12px';n.textContent=REPDB_NOTES[name];label.append(n);}}
+ else{label.textContent='Για αυτή την προσαρμοσμένη άσκηση πρόσθεσε δική σου φωτογραφία ή δες την επίδειξη.';}
+ const sel=box.querySelector('.photo-variant');if(sel)sel.onchange=()=>{photoChoice[name]=sel.value;refreshPhoto(panel);const card=panel.closest(".exercise");if(card){const machine=card.querySelector(".machine");if(machine){machine.outerHTML=machineBlock(name);bindMachine(card,name);}}};panel.querySelector('.photo-remove').hidden=!mine.length;
+}
+
+function persistPhotos(next){try{localStorage.setItem('gymPersonalPhotosV1',JSON.stringify(next));personalPhotos=next;return true;}catch{alert('Δεν υπάρχει αρκετός χώρος για τη φωτογραφία. Δοκίμασε μικρότερη ή διέγραψε κάποια άλλη.');return false;}}
+function compressPhoto(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const scale=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.72));}catch(e){reject(e);}finally{URL.revokeObjectURL(u);}};im.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('Invalid image'));};im.src=u;});}
+function setupPhotos(){document.querySelectorAll('.photo-panel').forEach(panel=>{const name=panel.dataset.exercisePhoto;refreshPhoto(panel);panel.querySelector('.photo-upload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const old=personalPhotos[name]||[];if(old.length>=2){alert('Έχεις ήδη δύο φωτογραφίες. Διάγραψέ τες πριν προσθέσεις νέες.');return;}try{const src=await compressPhoto(f);if(persistPhotos({...personalPhotos,[name]:[...old,src]})){refreshPhoto(panel);showToast('Η φωτογραφία αποθηκεύτηκε ✓');}}catch{alert('Η εικόνα δεν είναι συμβατή. Δοκίμασε JPG ή PNG.');}};panel.querySelector('.photo-remove').onclick=()=>{if(!confirm('Διαγραφή των δικών σου φωτογραφιών για '+name+';'))return;const next={...personalPhotos};delete next[name];if(persistPhotos(next))refreshPhoto(panel);};});}
+
+function seatConfig(name){
+ const opts=REPDB_VARIANTS[name]||[],id=opts.includes(photoChoice[name])?photoChoice[name]:opts[0];
+ const noSeat=['squat','hack-squat','db-bench-press','incline-db-press','decline-bench-press','pull-up','assisted-pull-ups','machine-calf-raise','leg-curl','plate-loaded-glute-drive'];
+ if(noSeat.includes(id))return null;
+ const cfg=(guide,label='Κάθισμα')=>({guide,label,position:3});
+ if(/leg-press/.test(id||'')||(!id&&/Leg Press/.test(name)))return cfg('Κράτησε τη μέση στην πλάτη και λύγισε τα γόνατα όσο επιτρέπει η άνετη κίνηση, χωρίς να σηκώνεται η λεκάνη.','Κάθισμα / πλάτη');
+ if(/seated-leg-curl|leg-extension/.test(id||'')||(!id&&/Leg Curl|Leg Extension/.test(name)))return cfg('Ο άξονας περιστροφής να συμπίπτει με το γόνατο. Ρύθμισε χωριστά και το μαξιλάρι.','Κάθισμα / πλάτη');
+ if(/chest-press-machine/.test(id||''))return cfg('Οι λαβές περίπου στο ύψος του στήθους, ανάλογα με την κλίση του μηχανήματος.');
+ if(id==='machine-chest-fly'||id==='machine-reverse-fly')return cfg('Οι λαβές περίπου στο ύψος των ώμων, χωρίς να ανασηκώνεις τους ώμους.');
+ if(id==='machine-shoulder-press')return cfg('Οι λαβές περίπου στο ύψος των ώμων στην αρχική θέση.');
+ if(/lat-pulldown/.test(id||''))return cfg('Πέλματα σταθερά στο πάτωμα. Το μαξιλάρι μηρών να συγκρατεί τα πόδια χωρίς υπερβολική πίεση.','Κάθισμα / μαξιλάρι μηρών');
+ if(id==='chest-supported-machine-row')return cfg('Το στήθος να στηρίζεται άνετα στο μαξιλάρι και οι λαβές να είναι περίπου στο ύψος του κάτω στήθους.');
+ if(/hip-abduction|hip-adduction/.test(id||''))return cfg('Λεκάνη σταθερή στο κάθισμα και μαξιλάρια σταθερά στους μηρούς.','Κάθισμα / πλάτη');
+ if(id==='machine-preacher-curl')return cfg('Οι βραχίονες να στηρίζονται στο μαξιλάρι και οι αγκώνες να ευθυγραμμίζονται με τον άξονα του μηχανήματος.');
+ if(id==='machine-triceps-extension'||id==='seated-dip-machine')return cfg('Ρύθμισε το ύψος ώστε ώμοι και αγκώνες να κινούνται άνετα, χωρίς ανύψωση ώμων.');
+ if(id==='machine-seated-crunch')return cfg('Ευθυγράμμισε τον κορμό με τα μαξιλάρια και τον άξονα του μηχανήματος.');
+ return null;
+}
+function seatGuide(name){return seatConfig(name)?.guide||'';}
+function machineBlock(name){
+ const m=machineSettings[name]||{},c=seatConfig(name),n=String(m.seat||'');
+ return `<div class="machine"><div class="seat-quick" ${c?'':'hidden'}>${c?`<div class="seat-top"><strong>${esc(c.label)}</strong><span class="seat-saved" aria-live="polite">${n?'Δική μου: '+esc(n):'Δεν έχει αποθηκευτεί'}</span></div><div class="seat-recommend">Πρόταση δοκιμής: <b>3 / 5</b> <span>· 170 cm</span></div><div class="seat-buttons" role="group" aria-label="Επιλογή θέσης καθίσματος">${[1,2,3,4,5].map(i=>`<button type="button" class="btn seat-pick ${n===String(i)?'seat-active':''} ${i===3?'seat-recommended':''}" data-seat="${i}" aria-pressed="${n===String(i)}">${i}${n===String(i)?' ✓':''}</button>`).join('')}</div><div class="seat-guide">${esc(c.guide)}<br><span class="small muted">Το 3 είναι ενδεικτική μεσαία θέση μόνο αν η κλίμακα είναι 1–5, όχι επιβεβαιωμένη ρύθμιση Matrix.</span></div>`:''}</div><details ${!c&&(m.seat||m.note)?'open':''}><summary>${c?'Περισσότερες ρυθμίσεις':'Ρυθμίσεις μηχανήματος (αν υπάρχουν)'}</summary><div><label>Αποθηκευμένη θέση<select class="machine-seat" aria-label="Θέση καθίσματος"><option value="">Δεν έχει οριστεί</option>${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option value="${i}" ${n===String(i)?'selected':''}>${i}</option>`).join('')}</select></label><label>Άλλες ρυθμίσεις<input class="machine-note" placeholder="π.χ. πλάτη 2" value="${esc(m.note||'')}"></label></div></details></div>`;
+}
+function bindMachine(card,name){
+ const select=card.querySelector('.machine-seat'),note=card.querySelector('.machine-note');
+ if(!select||!note)return;
+ const paint=()=>{const v=select.value,label=card.querySelector('.seat-saved');if(label)label.textContent=v?'Δική μου: '+v:'Δεν έχει αποθηκευτεί';card.querySelectorAll('.seat-pick').forEach(b=>{const on=b.dataset.seat===v;b.classList.toggle('seat-active',on);b.setAttribute('aria-pressed',String(on));b.textContent=b.dataset.seat+(on?' ✓':'');});};
+ const save=()=>{const next={...machineSettings,[name]:{seat:select.value,note:note.value}};try{localStorage.setItem('gymMachineSettingsV1',JSON.stringify(next));machineSettings=next;paint();return true;}catch{showToast('Δεν αποθηκεύτηκε η ρύθμιση.');return false;}};
+ select.onchange=()=>{if(save())showToast('Η ρύθμιση αποθηκεύτηκε ✓');};note.oninput=save;
+ card.querySelectorAll('.seat-pick').forEach(b=>b.onclick=()=>{select.value=b.dataset.seat;if(save())showToast('Θέση '+select.value+' αποθηκεύτηκε ✓');});
+}
+function updateSetProgress(){const total=$$(".check").length,done=$$(".check.done").length;$("#setCount").textContent=`${done} / ${total} σετ`;$("#setProgress").max=Math.max(1,total);$("#setProgress").value=done;}
+function restText(n){return `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;}
+function tickRest(){const n=restDeadline?Math.max(0,Math.ceil((restDeadline-Date.now())/1000)):Number($("#restSeconds").value);$("#restDisplay").textContent=restText(n);$("#restFloat").textContent=`Διάλειμμα ${restText(n)}`;$("#restFloat").hidden=!restDeadline;if(restDeadline&&n===0){clearInterval(restInterval);restDeadline=0;$("#restFloat").hidden=true;showToast("Τέλος διαλείμματος — επόμενο σετ ✓");if(navigator.vibrate)navigator.vibrate([150,80,150]);}}
+function startRest(){clearInterval(restInterval);restDeadline=Date.now()+Number($("#restSeconds").value)*1000;tickRest();restInterval=setInterval(tickRest,200);}
+function stopRest(){clearInterval(restInterval);restDeadline=0;tickRest();}
+function saveRestPrefs(){restPrefs={seconds:Number($("#restSeconds").value),auto:$("#autoRest").checked};localStorage.setItem("gymRestPrefsV1",JSON.stringify(restPrefs));if(!restDeadline)tickRest();}
+function renderWorkout(){
+  $("#dayTitle").textContent=getDayLabel(currentDay);
+  $("#daySubtitle").textContent=PROGRAM[currentDay].subtitle;
+  const exercises=getDayExercises();
+  $("#exerciseList").innerHTML = exercises.map((e,ei)=>{
+    const [name,target,sets]=e;
+    const last = getLastExercise(name);
+    return `<article class="exercise" data-ei="${ei}">
+      <div class="exhead"><h3>${esc(name)}</h3><span class="target">${target}</span><button type="button" class="btn danger remove-exercise" data-remove-exercise="${ei}" aria-label="Αφαίρεση ${esc(name)}">Αφαίρεση</button></div>
+      <div class="last">${last ? `Προηγούμενο: ${last.sets.map(s=>`${s.weight||0}kg×${s.reps||0}`).join(" · ")}` : "Δεν υπάρχει προηγούμενη καταγραφή"}</div>
+      ${machineBlock(name)}
+      ${demoBlock(name)}
+      ${Array.from({length:sets},(_,si)=>`
+        <div class="setrow">
+          <div class="setnum">S${si+1}</div>
+          <div class="field"><input inputmode="decimal" type="number" min="0" step="0.5" class="weight" placeholder="0"><span>kg</span></div>
+          <div class="field"><input inputmode="numeric" type="number" min="0" step="1" class="reps" placeholder="0"><span>reps</span></div>
+          <button class="check" aria-label="Ολοκλήρωση σετ">✓</button>
+        </div>`).join("")}
+      <div class="notes"><textarea class="exnote" placeholder="Σημείωση (π.χ. εύκολο, RIR 2, πόνος, τεχνική...)"></textarea></div>
+    </article>`;
+  }).join("");
+  $$(".check").forEach(b=>b.onclick=()=>toggleSavedSet(b));
+  restoreActive();
+  setupPhotos();
+  $$(".exercise").forEach((card,i)=>bindMachine(card,exercises[i][0]));
+  updateSetProgress();
+  $$('[data-remove-exercise]').forEach(b=>b.onclick=()=>removeExercise(Number(b.dataset.removeExercise)));
+  renderRemovedExercises();
+  renderCatalog();
+}
+function renderRemovedExercises(){
+  const box=$("#removedExercisesBox"),names=removedExercises[currentDay]||[];
+  box.innerHTML=names.length?`<div class="progress-card"><strong>Ασκήσεις που αφαιρέθηκαν</strong><div class="toolbar">${names.map(n=>`<button type="button" class="btn" data-restore-exercise="${esc(n)}">Επαναφορά: ${esc(n)}</button>`).join("")}</div></div>`:"";
+  $$('[data-restore-exercise]').forEach(b=>b.onclick=()=>{
+    const name=b.dataset.restoreExercise;
+    removedExercises[currentDay]=(removedExercises[currentDay]||[]).filter(n=>n!==name);
+    localStorage.setItem("gymRemovedExercisesV1",JSON.stringify(removedExercises));
+    renderWorkout();showToast("Η άσκηση επαναφέρθηκε ✓");
+  });
+}
+function renderCatalog(){
+  const query=$("#catalogSearch").value.trim().toLowerCase();
+  $("#catalogList").innerHTML=Object.entries(CATALOG).map(([group,names])=>[group,names.filter(n=>!query||n.toLowerCase().includes(query)||group.toLowerCase().includes(query))]).filter(([group,names])=>names.length).map(([group,names])=>`<section class="catalog-group"><h4>${esc(group)}</h4><div class="catalog-grid">${names.map(n=>`<button type="button" class="btn catalog-choice" data-add-exercise="${esc(n)}"><span>${esc(n)}</span><span aria-hidden="true">+</span></button>`).join("")}</div></section>`).join("");
+  if(!$("#catalogList").innerHTML)$("#catalogList").textContent="Δεν βρέθηκαν ασκήσεις.";
+  $$("[data-add-exercise]").forEach(b=>b.onclick=()=>addExercise(b.dataset.addExercise));
+}
+function addExercise(name){
+  if(!name)return;
+  if(getDayExercises().some(e=>e[0]===name)){showToast("Η άσκηση υπάρχει ήδη στη σημερινή λίστα");return;}
+  const hidden=removedExercises[currentDay]||[];
+  if((PROGRAM[currentDay]?.exercises||[]).some(e=>e[0]===name)&&hidden.includes(name)){
+    removedExercises[currentDay]=hidden.filter(n=>n!==name);
+    localStorage.setItem("gymRemovedExercisesV1",JSON.stringify(removedExercises));
+    renderWorkout();showToast("Η άσκηση προστέθηκε ξανά ✓");return;
+  }
+  extraExercises[currentDay]=[...(extraExercises[currentDay]||[]),[name,"3×8–12",3]];
+  localStorage.setItem("gymExtraExercisesV1",JSON.stringify(extraExercises));
+  renderWorkout();showToast("Η άσκηση προστέθηκε ✓");
+}
+function removeExercise(index){
+  const current=getDayExercises(),item=current[index];if(!item)return;
+  if(!confirm(`Να αφαιρεθεί η άσκηση «${item[0]}» από τη μέρα «${getDayLabel(currentDay)}»; Τα ήδη ολοκληρωμένα σετ θα παραμείνουν στο ιστορικό. Οι μη ολοκληρωμένες καταχωρίσεις θα χαθούν.`))return;
+  const base=(PROGRAM[currentDay]?.exercises||[]).filter(e=>!(removedExercises[currentDay]||[]).includes(e[0]));
+  if(base.some(e=>e[0]===item[0])){
+    removedExercises[currentDay]=[...new Set([...(removedExercises[currentDay]||[]),item[0]])];
+    localStorage.setItem("gymRemovedExercisesV1",JSON.stringify(removedExercises));
+  }else{
+    const extraIndex=index-base.length;
+    extraExercises[currentDay]=[...(extraExercises[currentDay]||[])];
+    if(extraIndex>=0)extraExercises[currentDay].splice(extraIndex,1);
+    localStorage.setItem("gymExtraExercisesV1",JSON.stringify(extraExercises));
+  }
+  renderWorkout();renderAll();showToast("Η άσκηση αφαιρέθηκε ✓");
+}
+function getLastExercise(name){
+  const sorted=sessions.filter(s=>!s.inProgress).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  for(const s of sorted){const e=s.exercises.find(x=>x.name===name); if(e) return e}
+  return null;
+}
+function collectSession(){
+  const cards=$$(".exercise");
+  return {
+    id: Date.now(),
+    date: $("#sessionDate").value || new Date().toISOString().slice(0,10),
+    day: currentDay,
+    exercises: cards.map((card,ei)=>{
+      const rows=[...card.querySelectorAll(".setrow")];
+      return {
+        name:getDayExercises()[ei][0],
+        target:getDayExercises()[ei][1],
+        sets:rows.map(r=>({
+          weight:parseFloat(r.querySelector(".weight").value)||0,
+          reps:parseInt(r.querySelector(".reps").value)||0,
+          done:r.querySelector(".check").classList.contains("done")
+        })),
+        note:card.querySelector(".exnote").value.trim()
+      };
+    })
+  };
+}
 function save(){
- const s=collect(); if(!s.exercises.some(e=>e.sets.some(x=>x.weight||x.reps||x.done)||e.note)){alert("Βάλε τουλάχιστον μία καταγραφή.");return}
- sessions.push(s);localStorage.setItem("gymSessionsV2",JSON.stringify(sessions));render();renderAll();alert("Αποθηκεύτηκε ✓");
+  const old=activeSession();
+  if(!old){showToast("Δεν υπάρχουν ολοκληρωμένα σετ. Πάτησε ✓ σε κάθε σετ.");return;}
+  const unchecked=$$('.check').some(b=>!b.classList.contains('done'));
+  if(unchecked&&!confirm('Υπάρχουν μη ολοκληρωμένα σετ. Να ολοκληρωθεί η προπόνηση μόνο με τα αποθηκευμένα σετ;'))return;
+  const next=JSON.parse(JSON.stringify(old));
+  next.inProgress=false;
+  $$('.exercise').forEach((card,ei)=>{const ex=next.exercises.find(e=>e.name===getDayExercises()[ei][0]);if(ex)ex.note=card.querySelector('.exnote').value.trim();});
+  if(!commitSessions(sessions.map(s=>s===old?next:s)))return;
+  stopRest();showToast('Η προπόνηση ολοκληρώθηκε ✓');renderAll();renderWorkout();
 }
-function loadLast(){const p=[...sessions].filter(x=>x.day===day).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!p){alert("Δεν υπάρχει προηγούμενη προπόνηση.");return}
- qa(".exercise").forEach((c,i)=>qaFrom(c,".set").forEach((r,j)=>{const x=p.exercises[i]?.sets[j];if(x){r.querySelector(".w").value=x.weight||"";r.querySelector(".r").value=x.reps||""}}))}
-function hist(){
- const b=q("#historyList"); if(!sessions.length){b.innerHTML='<p class="muted">Δεν υπάρχουν προπονήσεις ακόμη.</p>';return}
- b.innerHTML=[...sessions].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).map(s=>{let v=0;s.exercises.forEach(e=>e.sets.forEach(x=>v+=x.weight*x.reps));return `<div class="history"><b>${s.date} • Ημέρα ${s.day}</b><div class="muted">${Math.round(v).toLocaleString("el-GR")} kg volume</div><details><summary>Λεπτομέρειες</summary>${s.exercises.map(e=>`<div>${esc(e.name)}: ${e.sets.map(x=>`${x.weight}×${x.reps}`).join(" · ")}</div>`).join("")}</details></div>`}).join("")
+function resetCurrent(){ stopRest();renderWorkout(); }
+function loadLast(){
+  const prev=sessions.filter(s=>s.day===currentDay&&!s.inProgress).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)[0];
+  if(!prev){alert("Δεν βρέθηκε προηγούμενη προπόνηση για αυτή την ημέρα.");return}
+  $$(".exercise").forEach((card,ei)=>{
+    const old=prev.exercises.find(e=>e.name===getDayExercises()[ei][0]); if(!old)return;
+    [...card.querySelectorAll(".setrow")].forEach((r,si)=>{
+      if(r.querySelector(".check").classList.contains("done"))return;
+      const os=old.sets.find(x=>x.setIndex===si)||(old.sets.every(x=>x.setIndex===undefined)?old.sets[si]:null); if(!os)return;
+      r.querySelector(".weight").value=os.weight||"";
+      r.querySelector(".reps").value=os.reps||"";
+    });
+    if(!card.querySelector(".check.done"))card.querySelector(".exnote").value="";
+  });
 }
-function stats(){q("#total").textContent=sessions.length;let v=0;sessions.forEach(s=>s.exercises.forEach(e=>e.sets.forEach(x=>v+=x.weight*x.reps)));q("#volume").textContent=Math.round(v).toLocaleString("el-GR");
- const n=new Date(),d=(n.getDay()+6)%7,m=new Date(n);m.setHours(0,0,0,0);m.setDate(n.getDate()-d);q("#week").textContent=sessions.filter(s=>new Date(s.date+"T12:00:00")>=m).length}
-function names(){return [...new Set(Object.values(P).flatMap(x=>x.e.map(e=>e[0])))].sort()}
-function progress(){
- const sel=q("#exerciseSelect"),old=sel.value;sel.innerHTML=names().map(n=>`<option>${esc(n)}</option>`).join("");if(names().includes(old))sel.value=old;draw()
+function renderHistory(){
+  const box=$("#historyList");
+  if(!sessions.length){box.innerHTML='<div class="empty">Δεν έχεις αποθηκεύσει προπόνηση ακόμα.</div>';return}
+  const sorted=[...sessions].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  box.innerHTML=sorted.map(s=>{
+    let vol=0; s.exercises.forEach(e=>e.sets.forEach(x=>vol+=x.weight*x.reps));
+    return `<div class="history-item">
+      <div class="history-head"><strong>${formatDate(s.date)}</strong><span class="badge">${esc(getDayLabel(s.day))}${s.inProgress?" · Σε εξέλιξη":""}</span></div>
+      <div class="muted" style="margin:7px 0">${Math.round(vol).toLocaleString("el-GR")} kg volume</div>
+      <details><summary>Λεπτομέρειες</summary>
+        <div style="margin-top:8px">${s.exercises.map(e=>`<div style="padding:5px 0"><b>${esc(e.name)}</b>: ${e.sets.map((x,i)=>`S${(x.setIndex??i)+1}: ${x.weight}kg×${x.reps}`).join(" · ")} ${e.note?`<span class="muted">— ${esc(e.note)}</span>`:""}</div>`).join("")}</div>
+      </details>
+      <button class="btn danger" style="margin-top:10px" onclick="deleteSession(${s.id})">Διαγραφή</button>
+    </div>`;
+  }).join("");
 }
-function draw(){
- const name=q("#exerciseSelect").value,pts=[...sessions].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>{const e=s.exercises.find(x=>x.name===name);if(!e)return null;const val=Math.max(...e.sets.map(x=>x.weight||0));return val?{d:s.date,v:val}:null}).filter(Boolean),svg=q("#chart");
- if(!pts.length){svg.innerHTML='<text x="50%" y="50%" fill="#98a6b6" text-anchor="middle">Δεν υπάρχουν δεδομένα</text>';q("#progText").textContent="";return}
- const W=900,H=190,p=28,vals=pts.map(x=>x.v),mn=Math.min(...vals),mx=Math.max(...vals),sp=Math.max(1,mx-mn),cs=pts.map((x,i)=>[pts.length===1?W/2:p+i*(W-2*p)/(pts.length-1),H-p-(x.v-mn)/sp*(H-2*p),x]),poly=cs.map(c=>c[0]+","+c[1]).join(" ");
- svg.innerHTML=`<polyline points="${poly}" fill="none" stroke="#e2ab50" stroke-width="4"/>${cs.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="5" fill="#e2ab50"/>`).join("")}`;
- q("#progText").textContent=`Πρώτη: ${pts[0].v} kg • Τελευταία: ${pts.at(-1).v} kg • Μεταβολή: ${(pts.at(-1).v-pts[0].v)>=0?"+":""}${(pts.at(-1).v-pts[0].v).toFixed(1)} kg`
+window.deleteSession=id=>{
+  if(confirm("Να διαγραφεί αυτή η προπόνηση;")){
+    sessions=sessions.filter(s=>s.id!==id);
+    localStorage.setItem("gymSessionsV1",JSON.stringify(sessions));
+    renderAll();renderWorkout();
+  }
 }
-function renderAll(){stats();hist();progress()}
-qa(".day").forEach(b=>b.onclick=()=>{day=b.dataset.day;qa(".day").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()});
-qa(".tab").forEach(b=>b.onclick=()=>{qa(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");qa(".section").forEach(x=>x.classList.remove("show"));q("#"+b.dataset.tab).classList.add("show");document.querySelector("footer").style.display=b.dataset.tab==="workout"?"block":"none";if(b.dataset.tab==="progress")draw()});
-q("#save").onclick=save;q("#clear").onclick=render;q("#loadLast").onclick=loadLast;q("#exerciseSelect").onchange=draw;
-render();renderAll();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+function getAllExerciseNames(){
+  return [...new Set([...Object.values(PROGRAM).flatMap(d=>d.exercises.map(e=>e[0])),...Object.values(extraExercises).flatMap(day=>day.map(e=>e[0])),...Object.values(CATALOG).flat()])].sort();
+}
+function renderProgressSelector(){
+  const names=getAllExerciseNames(), sel=$("#exerciseSelect"), old=sel.value;
+  sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join("");
+  if(names.includes(old))sel.value=old;
+  renderProgress();
+}
+function exercisePoints(name){
+  return [...sessions].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>{
+    const e=s.exercises.find(x=>x.name===name); if(!e)return null;
+    const best=Math.max(...e.sets.map(x=>x.weight||0));
+    return best>0?{date:s.date,value:best}:null;
+  }).filter(Boolean);
+}
+function renderProgress(){
+  const name=$("#exerciseSelect").value || getAllExerciseNames()[0];
+  $("#progressTitle").textContent=name;
+  const pts=exercisePoints(name), svg=$("#chart");
+  if(!pts.length){svg.innerHTML=`<text x="50%" y="50%" fill="#98a6b6" text-anchor="middle" dominant-baseline="middle">Δεν υπάρχουν δεδομένα</text>`;$("#progressStats").textContent="";return}
+  const W=900,H=180,pad=25, vals=pts.map(p=>p.value), min=Math.min(...vals), max=Math.max(...vals), span=Math.max(1,max-min);
+  const coords=pts.map((p,i)=>{
+    const x=pts.length===1?W/2:pad+i*(W-2*pad)/(pts.length-1);
+    const y=H-pad-(p.value-min)/span*(H-2*pad);
+    return [x,y,p];
+  });
+  const poly=coords.map(c=>`${c[0]},${c[1]}`).join(" ");
+  svg.innerHTML=`
+    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#263142" stroke-width="1"/>
+    <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#263142" stroke-width="1"/>
+    <polyline points="${poly}" fill="none" stroke="#e2ab50" stroke-width="4" vector-effect="non-scaling-stroke"/>
+    ${coords.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="5" fill="#e2ab50"><title>${c[2].date}: ${c[2].value} kg</title></circle>`).join("")}
+    <text x="${pad}" y="18" fill="#98a6b6" font-size="12">${max} kg</text>
+    <text x="${pad}" y="${H-5}" fill="#98a6b6" font-size="12">${min} kg</text>`;
+  const first=pts[0].value,last=pts[pts.length-1].value,diff=last-first;
+  $("#progressStats").textContent=`Πρώτη καταγραφή: ${first} kg • Τελευταία: ${last} kg • Μεταβολή: ${diff>=0?"+":""}${diff.toFixed(1)} kg`;
+}
+function renderStats(){
+  $("#totalCount").textContent=sessions.filter(s=>!s.inProgress).length;
+  let vol=0; sessions.forEach(s=>s.exercises.forEach(e=>e.sets.forEach(x=>vol+=x.weight*x.reps)));
+  $("#totalVolume").textContent=Math.round(vol).toLocaleString("el-GR");
+  const now=new Date(), day=(now.getDay()+6)%7, monday=new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate()-day);
+  const week=sessions.filter(s=>!s.inProgress&&new Date(s.date+"T12:00:00")>=monday).length;
+  $("#weekCount").textContent=week;
+  const weekMap={};
+  sessions.filter(s=>!s.inProgress).forEach(s=>{
+    const d=new Date(s.date+"T12:00:00"), wd=(d.getDay()+6)%7, m=new Date(d);m.setDate(d.getDate()-wd);
+    const k=m.toISOString().slice(0,10);weekMap[k]=(weekMap[k]||0)+1;
+  });
+  const weeks=Object.keys(weekMap).sort().reverse();
+  let streak=0;
+  if(weeks.length){
+    let cursor=new Date(monday);
+    for(let i=0;i<30;i++){
+      const k=cursor.toISOString().slice(0,10);
+      if((weekMap[k]||0)>=3)streak++;
+      else if(i>0)break;
+      cursor.setDate(cursor.getDate()-7);
+    }
+  }
+  $("#bestSessions").textContent=streak;
+}
+function renderAll(){renderStats();renderHistory();renderProgressSelector()}
+function formatDate(s){return new Intl.DateTimeFormat("el-GR",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(s+"T12:00:00"))}
+function showToast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1800)}
+
+$$(".nav button").forEach(b=>b.onclick=()=>{
+  $$(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+  $$(".section").forEach(x=>x.classList.remove("active"));$("#"+b.dataset.tab).classList.add("active");
+  $(".footer-save").style.display=b.dataset.tab==="workout"?"block":"none";
+  if(b.dataset.tab==="progress")renderProgress();if(b.dataset.tab==="nutrition")renderNutrition();
+});
+$("#addDayBtn").onclick=addDay;
+$("#deleteDayBtn").onclick=deleteCurrentDay;
+$("#saveBtn").onclick=save;
+$("#sessionDate").onchange=()=>{if(!$("#sessionDate").value)$("#sessionDate").value=localDate();stopRest();renderWorkout();};
+$("#resetBtn").onclick=resetCurrent;
+$("#loadLast").onclick=loadLast;
+$("#exerciseSelect").onchange=renderProgress;
+$("#restSeconds").value=String(restPrefs.seconds||60);if(!$("#restSeconds").value)$("#restSeconds").value="60";
+$("#autoRest").checked=restPrefs.auto!==false;$("#restStart").onclick=startRest;$("#restStop").onclick=stopRest;$("#restSeconds").onchange=saveRestPrefs;$("#autoRest").onchange=saveRestPrefs;$("#catalogSearch").oninput=renderCatalog;$("#restFloat").onclick=()=>{$("#restDisplay").scrollIntoView({behavior:"smooth",block:"center"});};tickRest();
+
+const FOOD_DB=[
+['Κοτόπουλο στήθος ψητό',165,31],['Κοτόπουλο σουβλάκι ψητό',175,29],['Χοιρινό σουβλάκι ψητό (ενδεικτικά)',230,26],['Γιαούρτι στραγγιστό 0%',59,10],['ISO100 whey (σκόνη, ενδεικτικά)',367,83.3],['Weetabix',362,12],['Πίτα κυπριακή',275,9],['Φασόλια βρασμένα',127,8.7],['Φασόλια γιαχνί (ενδεικτικά)',140,7],['Πλιγούρι μαγειρεμένο',83,3.1],['Τόνος σε νερό στραγγισμένος',116,26],['Χαλούμι',320,22],['Gouda',356,25],['Αγγούρι',15,0.7],['Ντομάτα',18,0.9],['Αυγό βραστό',155,13],['Ρύζι μαγειρεμένο',130,2.7],['Πατάτες βραστές',87,1.9],['Πατάτες φούρνου (λίγο λάδι)',130,2.5],['Μοσχάρι άπαχο ψητό',200,29],['Σολομός ψητός',206,22],['Ψωμί ολικής',247,13],['Μπανάνα',89,1.1],['Μήλο',52,0.3],['Γάλα 1.5%',46,3.4],['Βρώμη ξηρή',389,16.9],['Ελαιόλαδο',884,0],['Αμύγδαλα',579,21.2],['Φυστικοβούτυρο',588,25],['Αβοκάντο',160,2],['Φακές βρασμένες',116,9],['Ζυμαρικά μαγειρεμένα',158,5.8],['Αυγολέμονο σούπα (ενδεικτικά)',85,5],['Πίτσα (ενδεικτικά)',266,11],['Protein yogurt (ενδεικτικά)',75,10]
+];
+function readFood(key,fallback){try{let v=JSON.parse(localStorage.getItem(key));return v??fallback;}catch{return fallback;}}
+let foodEntries=readFood('gymFoodEntriesV1',[]),customFoods=readFood('gymCustomFoodsV1',[]),foodGoals=readFood('gymFoodGoalsV1',{kcal:2000,protein:150}),foodEditing=null;
+if(!Array.isArray(foodEntries))foodEntries=[];if(!Array.isArray(customFoods))customFoods=[];
+function foodStore(){try{localStorage.setItem('gymFoodEntriesV1',JSON.stringify(foodEntries));localStorage.setItem('gymCustomFoodsV1',JSON.stringify(customFoods));localStorage.setItem('gymFoodGoalsV1',JSON.stringify(foodGoals));return true;}catch{alert('Αποτυχία αποθήκευσης διατροφής. Έλεγξε τον χώρο του browser.');return false;}}
+const fr=n=>Number(n.toFixed(1));
+function foodTotals(date){return foodEntries.filter(x=>x.date===date).reduce((a,x)=>({kcal:a.kcal+x.grams*x.kcal/100,protein:a.protein+x.grams*x.protein/100}),{kcal:0,protein:0});}
+function cleanFoodText(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function foodDatabase(){return [...customFoods,...FOOD_DB].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);}
+function renderFoodChoices(){let q=cleanFoodText($('#foodSearch').value.trim());let db=foodDatabase();let recent=[...foodEntries].reverse().map(x=>[x.name,x.kcal,x.protein]);let ordered=[...recent,...db].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);let filtered=(q?[...db,...recent].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).filter(x=>q.split(/\s+/).every(w=>cleanFoodText(x[0]).includes(w))):ordered).slice(0,q?30:10);$('#foodChoiceHint').textContent=q?'Αποτελέσματα':recent.length?'Πρόσφατα και συχνά':'Συχνές επιλογές';$('#foodChoices').hidden=false;$('#foodChoices').innerHTML=filtered.map((x,i)=>`<button type="button" class="btn ${x[0]===$('#foodName').value?'chosen':''}" data-food-choice="${i}">${esc(x[0])}</button>`).join('')||'<span class="muted small">Δεν βρέθηκε τρόφιμο.</span><button class="btn" type="button" id="newQuickFood">+ Δικό μου τρόφιμο</button>';$$('[data-food-choice]').forEach(b=>b.onclick=()=>selectQuickFood(filtered[+b.dataset.foodChoice]));if($('#newQuickFood'))$('#newQuickFood').onclick=()=>{$('#foodName').value=$('#foodSearch').value.trim();$('#foodKcal').value='';$('#foodProtein').value='';$('#rememberFood').checked=true;$('#foodAdvanced').open=true;$('#foodKcal').focus();foodPreview();};}
+function selectQuickFood(x){$('#foodName').value=x[0];$('#foodKcal').value=x[1];$('#foodProtein').value=x[2];$('#foodSearch').value=x[0];$('#foodChoices').hidden=true;$('#foodChoiceHint').textContent='';$('#foodAdvanced').open=false;let last=[...foodEntries].reverse().find(y=>y.name===x[0]);$('#foodGrams').value=last?.grams||(/ISO100/i.test(x[0])?30:/Weetabix/i.test(x[0])?37.5:100);foodPreview();}
+function foodPreview(){const name=$('#foodName').value.trim(),g=Number($('#foodGrams').value),k=$('#foodKcal').value,p=$('#foodProtein').value;$('#foodSelected').textContent=name||'Επίλεξε τρόφιμο από τη λίστα.';const valid=!!name&&g>0&&k!==''&&p!==''&&$('#foodForm').checkValidity();$('#foodSave').disabled=!valid;$('#foodPreview').textContent=valid?`${Math.round(g*Number(k)/100)} kcal · ${fr(g*Number(p)/100)} g πρωτεΐνης`:'Σύνολο μερίδας: —';let portions=/ISO100/i.test(name)?[[30,'1 scoop ≈30 g'],[60,'2 scoops ≈60 g']]:/Weetabix/i.test(name)?[[18.75,'1 τεμ. ≈19 g'],[37.5,'2 τεμ. ≈38 g']]:[[50,'50 g'],[100,'100 g'],[150,'150 g'],[200,'200 g'],[250,'250 g']];$('#foodPortions').innerHTML=portions.map(([v,t])=>`<button type="button" class="btn" data-portion="${v}">${t}</button>`).join('');$$('[data-portion]').forEach(b=>b.onclick=()=>{$('#foodGrams').value=b.dataset.portion;foodPreview();});}
+function resetFoodForm(){foodEditing=null;$('#foodFormTitle').textContent='+ Γρήγορη καταγραφή';$('#foodSave').textContent='+ Προσθήκη';$('#foodCancel').hidden=true;['foodName','foodKcal','foodProtein','foodSearch'].forEach(id=>$('#'+id).value='');$('#foodGrams').value='100';$('#rememberFood').checked=false;$('#foodAdvanced').open=false;renderFoodChoices();foodPreview();}
+function dateShift(date,days){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function renderNutrition(){const date=$('#foodDate').value||localDate(),t=foodTotals(date);$('#kcalTotal').textContent=Math.round(t.kcal)+' kcal';$('#proteinTotal').textContent=fr(t.protein)+' g';$('#kcalBar').max=foodGoals.kcal;$('#kcalBar').value=t.kcal;$('#proteinBar').max=foodGoals.protein;$('#proteinBar').value=t.protein;$('#kcalRemaining').textContent=t.kcal<=foodGoals.kcal?`${Math.round(foodGoals.kcal-t.kcal)} kcal απομένουν · στόχος ${foodGoals.kcal}`:`${Math.round(t.kcal-foodGoals.kcal)} kcal πάνω από στόχο`;$('#proteinRemaining').textContent=t.protein<foodGoals.protein?`${fr(foodGoals.protein-t.protein)} g απομένουν · στόχος ${foodGoals.protein}`:'Στόχος πρωτεΐνης επιτεύχθηκε ✓';$('#goalKcal').value=foodGoals.kcal;$('#goalProtein').value=foodGoals.protein;
+ const entries=foodEntries.filter(x=>x.date===date);$('#foodLog').innerHTML=['Πρωινό','Μεσημεριανό','Βραδινό','Σνακ'].filter(meal=>entries.some(x=>x.meal===meal)).map(meal=>{const xs=entries.filter(x=>x.meal===meal);const k=xs.reduce((a,x)=>a+x.grams*x.kcal/100,0);const pr=xs.reduce((a,x)=>a+x.grams*x.protein/100,0);return `<div class="progress-card"><div class="history-head"><h3>${meal}</h3><small class="muted">${Math.round(k)} kcal · ${fr(pr)} g</small></div>${xs.map(x=>`<div class="food-row"><div><strong>${esc(x.name)}</strong><div class="muted">${fr(x.grams)} g · ${Math.round(x.grams*x.kcal/100)} kcal · ${fr(x.grams*x.protein/100)} g πρωτ.</div></div><button class="btn" data-food-edit="${esc(x.id)}">✎</button><button class="btn danger" data-food-delete="${esc(x.id)}">×</button></div>`).join('')||'<div class="muted small">Χωρίς καταγραφές</div>'}</div>`;}).join('')||'<div class="progress-card muted">Δεν έχεις καταγράψει φαγητό για αυτή την ημέρα.</div>';
+ $$('[data-food-edit]').forEach(b=>b.onclick=()=>{const x=foodEntries.find(x=>String(x.id)===b.dataset.foodEdit);if(!x)return;foodEditing=x.id;$('#foodFormTitle').textContent='Επεξεργασία φαγητού';$('#foodSave').textContent='Αποθήκευση αλλαγών';$('#foodCancel').hidden=false;$('#foodMeal').value=x.meal;$('#foodName').value=x.name;$('#foodGrams').value=x.grams;$('#foodKcal').value=x.kcal;$('#foodProtein').value=x.protein;$('#foodSearch').value=x.name;$('#foodChoices').hidden=true;$('#foodChoiceHint').textContent='';foodPreview();$('#foodFormTitle').scrollIntoView({block:'center',behavior:'smooth'});});
+ $$('[data-food-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Διαγραφή καταγραφής φαγητού;'))return;const old=foodEntries;foodEntries=foodEntries.filter(x=>String(x.id)!==b.dataset.foodDelete);if(!foodStore()){foodEntries=old;return;}if(String(foodEditing)===b.dataset.foodDelete)resetFoodForm();renderNutrition();});
+ $('#foodWeek').innerHTML=Array.from({length:7},(_,i)=>{const d=dateShift(date,i-6),a=foodTotals(d);return `<div class="food-week-row"><span>${d.slice(8)}/${d.slice(5,7)} · ${Math.round(a.kcal)} kcal</span><progress max="${foodGoals.protein}" value="${a.protein}" aria-label="Πρωτεΐνη ${d}"></progress><span style="text-align:right">${fr(a.protein)} g</span></div>`;}).join('');
+}
+function initNutrition(){ $('#foodDate').value=localDate();$('#foodSearch').oninput=()=>{if($('#foodSearch').value!==$('#foodName').value){['foodName','foodKcal','foodProtein'].forEach(id=>$('#'+id).value='');foodPreview();}renderFoodChoices();};$('#foodSearch').onfocus=renderFoodChoices;let hour=new Date().getHours();$('#foodMeal').value=hour<11?'Πρωινό':hour<16?'Μεσημεριανό':'Βραδινό';['foodName','foodGrams','foodKcal','foodProtein'].forEach(id=>$('#'+id).oninput=foodPreview);$('#foodCancel').onclick=resetFoodForm;$('#foodDate').onchange=()=>{if(!$('#foodDate').value)$('#foodDate').value=localDate();resetFoodForm();renderNutrition();};$('#foodPrev').onclick=()=>{$('#foodDate').value=dateShift($('#foodDate').value,-1);$('#foodDate').onchange();};$('#foodNext').onclick=()=>{$('#foodDate').value=dateShift($('#foodDate').value,1);$('#foodDate').onchange();};$('#foodToday').onclick=()=>{$('#foodDate').value=localDate();$('#foodDate').onchange();};
+ $('#saveFoodGoals').onclick=()=>{const kcal=Number($('#goalKcal').value),protein=Number($('#goalProtein').value);if(!$('#goalKcal').checkValidity()||!$('#goalProtein').checkValidity()||kcal<=0||protein<=0){alert('Συμπλήρωσε έγκυρους στόχους.');return;}const old=foodGoals;foodGoals={kcal,protein};if(!foodStore()){foodGoals=old;return;}renderNutrition();showToast('Στόχοι αποθηκεύτηκαν ✓');};
+ $('#foodForm').onsubmit=e=>{e.preventDefault();const name=$('#foodName').value.trim(),grams=Number($('#foodGrams').value),kcal=Number($('#foodKcal').value),protein=Number($('#foodProtein').value);if(!name||!$('#foodForm').checkValidity())return;const x={id:foodEditing??`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,date:$('#foodDate').value||localDate(),meal:$('#foodMeal').value,name,grams,kcal,protein};const old=foodEntries,oldCustom=customFoods;foodEntries=[...foodEntries.filter(y=>y.id!==x.id),x];if($('#rememberFood').checked)customFoods=[[name,kcal,protein],...customFoods.filter(y=>y[0]!==name)];if(!foodStore()){foodEntries=old;customFoods=oldCustom;return;}resetFoodForm();renderNutrition();showToast('Φαγητό αποθηκεύτηκε ✓');};renderFoodChoices();foodPreview();renderNutrition();}
+
+initNutrition();
+$("#exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify({version:7,exportedAt:new Date().toISOString(),sessions,customDays,extraExercises,removedExercises,archivedCustomDays,machineSettings,restPrefs,foodEntries,customFoods,foodGoals,personalPhotos},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gym-progress-backup.json";a.click();URL.revokeObjectURL(a.href);
+};
+$("#importInput").onchange=async(e)=>{
+  const file=e.target.files[0]; if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    const imported=Array.isArray(data)?data:data.sessions;
+    if(!Array.isArray(imported))throw new Error();
+    sessions=imported;
+    customDays=Array.isArray(data.customDays)?data.customDays:[];
+    extraExercises=data.extraExercises&&typeof data.extraExercises==="object"?data.extraExercises:{};
+    removedExercises=data.removedExercises&&typeof data.removedExercises==="object"?data.removedExercises:{};
+    archivedCustomDays=Array.isArray(data.archivedCustomDays)?data.archivedCustomDays:[];
+    machineSettings=data.machineSettings&&typeof data.machineSettings==="object"&&!Array.isArray(data.machineSettings)?data.machineSettings:machineSettings;
+    if(data.restPrefs&&typeof data.restPrefs==="object"){restPrefs=data.restPrefs;$("#restSeconds").value=String(restPrefs.seconds);if(!$("#restSeconds").value)$("#restSeconds").value="60";$("#autoRest").checked=restPrefs.auto!==false;saveRestPrefs();stopRest();}
+    localStorage.setItem("gymMachineSettingsV1",JSON.stringify(machineSettings));
+    if(Array.isArray(data.foodEntries))foodEntries=data.foodEntries.filter(x=>x&&typeof x.name==='string'&&typeof x.date==='string'&&Number.isFinite(x.grams)&&x.grams>0&&Number.isFinite(x.kcal)&&x.kcal>=0&&Number.isFinite(x.protein)&&x.protein>=0);
+    if(Array.isArray(data.customFoods))customFoods=data.customFoods.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Number.isFinite(x[1])&&Number.isFinite(x[2]));
+    if(data.foodGoals&&Number.isFinite(data.foodGoals.kcal)&&data.foodGoals.kcal>0&&Number.isFinite(data.foodGoals.protein)&&data.foodGoals.protein>0)foodGoals=data.foodGoals;
+    if(data.personalPhotos&&typeof data.personalPhotos==='object'&&!Array.isArray(data.personalPhotos)){const safe={};for(const [k,v] of Object.entries(data.personalPhotos))if(Array.isArray(v))safe[k]=v.filter(x=>typeof x==='string'&&/^data:image\/jpeg;base64,/.test(x)&&x.length<1000000).slice(0,2);persistPhotos(safe);}
+    foodStore();resetFoodForm();renderNutrition();
+    syncCustomDays();
+    localStorage.setItem("gymSessionsV1",JSON.stringify(sessions));
+    localStorage.setItem("gymCustomDaysV1",JSON.stringify(customDays));
+    localStorage.setItem("gymExtraExercisesV1",JSON.stringify(extraExercises));
+    localStorage.setItem("gymRemovedExercisesV1",JSON.stringify(removedExercises));
+    localStorage.setItem("gymArchivedDaysV1",JSON.stringify(archivedCustomDays));
+    renderDayTabs();renderAll();renderWorkout();showToast("Το backup φορτώθηκε ✓");
+  }catch{alert("Μη έγκυρο αρχείο backup.");}
+};
+$("#clearBtn").onclick=()=>{
+  if(confirm("Να διαγραφούν ΟΛΕΣ οι καταγραφές;")){
+    sessions=[];localStorage.removeItem("gymSessionsV1");renderAll();renderWorkout();
+  }
+};
+
+renderDayTabs();
+renderWorkout();
+renderAll();
+
+
+document.querySelector('#cacheImages').onclick=cacheAllImages;document.querySelector('#repdbZip').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importRepdbZip(f);};imageStatus();
 </script>
-</body></html>
+<script>
+if("serviceWorker" in navigator && location.protocol==="https:"){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(r=>r.update()).catch(console.warn));
+}
+</script>
+</body>
+</html>
